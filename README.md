@@ -50,6 +50,10 @@ pip install -r requirements.txt
 python scripts/download_data.py  # downloads the 28 CSV files into data/raw/
 ```
 
+## Presentation
+
+Final slides: `report/slides/Final_Presentation_Group_DIA1.pptx` (and a PDF copy). Each slide shows who presents it, and the speaker notes hold what to say. Rebuild with `python scripts/build_presentation.py .`
+
 ## Repository structure
 
 ```

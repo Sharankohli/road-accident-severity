@@ -4,7 +4,7 @@ Each member used an AI assistant during the project. The main prompts are in `PR
 
 | Member | Tool | Used for | Entries |
 |---|---|---|---|
-| Sharan Raj JANAKIRAMAN | Claude Code | Explanations, planning, code for M1 and M3, reviews, drafting reports | P1 · A1–A4, A12 |
+| Sharan Raj JANAKIRAMAN | Claude Code | Explanations, planning, code for M1 and M3 | P1 · A1–A4, A12 |
 | Xinyu ZHU | GitHub Copilot | Code for M2 | P2 · A5–A6 |
 | SONG Haoyu | OpenAI Codex | Code and notebooks for M4a | P3 · A7–A9 |
 | FOTSING TANKOU DAN KATEL | Claude Code | Code, notebook and report text for M4b | P4–P5 · A10–A11, A13–A14 |

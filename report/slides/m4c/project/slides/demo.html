@@ -1,0 +1,15 @@
+<section id="demo" class="sand footed" style="gap:32px">
+<p class="eyebrow">Demo · notebooks/06_demo.ipynb</p>
+<h2>Five test-year people, scored by the final model</h2>
+<table class="fade-in d1">
+<tr><th>Person (2024–2025)</th><th class="num">Score</th><th>Flagged (≥ 0.424)</th><th>Actual</th><th>Top 3 factors raising the score</th></tr>
+<tr><td>Car driver, 50 km/h, in town</td><td class="num">0.003</td><td>no</td><td>not KSI</td><td>all small: equipment undeterminable, April, no reserved lane</td></tr>
+<tr class="hl"><td>Motorcyclist, 31, 80 km/h, outside town</td><td class="num">0.654</td><td>yes</td><td>KSI</td><td>motorcycle +0.69 · helmet +0.54 · frontal impact +0.28</td></tr>
+<tr><td>Pedestrian, 22, 50 km/h, in town</td><td class="num">0.419</td><td>no, just below</td><td>not KSI</td><td>pedestrian +0.68 · no equipment +0.44 · department +0.17</td></tr>
+<tr><td>Cyclist, 32, 30 km/h, in town</td><td class="num">0.344</td><td>no</td><td><b>KSI, missed</b></td><td>bicycle +0.72 · equipment undeterminable +0.24 · hit by a vehicle +0.20</td></tr>
+<tr><td>Moped passenger, 5, 30 km/h, in town</td><td class="num">0.201</td><td>no</td><td>not KSI</td><td>moped +0.60 · equipment undeterminable +0.34 · hit by a vehicle +0.21</td></tr>
+</table>
+<p class="fade-in d2" style="width:1600px">One person per road-user type, drawn with the project seed before any score was seen. Frozen settings and threshold, fitted on 2019–2023 only. No test metric is computed. The missed cyclist is typical: recall is 0.75 on 30 km/h roads against 0.96 at 80 km/h.</p>
+<p class="source">SHAP values in log-odds · the score is a ranking score (Balanced class weights), read against the threshold, not as a percentage</p>
+<aside>Run the notebook live if time allows: it loads the cached model and takes about a minute. Point out that the model gives reasons, and that it can be wrong: the cyclist in a 30 km/h street was seriously injured and was not flagged. That is the price of a threshold set for 88 percent recall.</aside>
+</section>

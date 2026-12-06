@@ -1,0 +1,15 @@
+<section id="factors" class="footed">
+<p class="eyebrow">Interpretation · what goes with KSI</p>
+<h2>Who you are and where you are matter most</h2>
+<div class="row">
+<img class="figure fade-in d1" src="/_blob/19483133559500bade30d8d6478a95c5" alt="SHAP beeswarm of the check CatBoost: safety equipment, road user, department, pedestrian location, collision type and age have the largest effects" style="width:860px;height:640px">
+<div class="col" style="justify-content:center">
+<p class="fade-in d2"><b>Both methods agree</b> (permutation importance and SHAP, on 29,997 people the model never saw): road user, safety equipment, department, age, obstacles hit, collision type.</p>
+<p class="fade-in d3"><b>Equipment says who you are:</b> “helmet” means a two-wheeler, “belt” a car occupant. It does not mean helmets are dangerous.</p>
+<p class="fade-in d4"><b>Night adds little once the place is known:</b> unlit roads are rural roads.</p>
+<p class="fade-in d5"><b>Department</b> may partly reflect how hospital stays are recorded: something to investigate, not a lever.</p>
+</div>
+</div>
+<p class="source">Associations, not causes · results/catboost_check_shap_importance.csv, catboost_check_permutation_importance.csv</p>
+<aside>Importance is measured on unseen people, otherwise it would show what the model memorised. Read each factor carefully: equipment stands for road-user type; department partly for rural versus urban and recording practices.</aside>
+</section>

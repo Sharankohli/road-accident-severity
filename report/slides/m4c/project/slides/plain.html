@@ -1,0 +1,10 @@
+<section id="plain" class="dark">
+<p class="eyebrow">CatBoost · limitation</p>
+<h2>We use one of the paper’s two ideas, not both</h2>
+<div class="row">
+<div class="card fade-in d1"><h3 style="color:var(--paper)">Ordered target statistics: on</h3><p>Always used for categorical columns. Both models pass the 32 categories natively, without one-hot encoding.</p></div>
+<div class="card fade-in d2"><h3 style="color:var(--paper)">Ordered boosting: off</h3><p>Both models train with <b>boosting_type = "Plain"</b>. I had assumed “Ordered”, then asked the fitted model with get_all_params() and found Plain (AI audit A11).</p></div>
+<div class="card fade-in d3"><h3 style="color:var(--paper)">What it means</h3><p>We tested CatBoost’s handling of categories, not the full method. Ordered boosting matters most on small data; on 619,552 people the gain is probably small, but <b>not measured</b>.</p></div>
+</div>
+<aside>This is an honest limitation. The paper presents two ideas; at our data size CatBoost on CPU runs Plain boosting. Ordered target statistics, the part that matters for categories, is always on. A fair next step: one grouped-fold comparison Plain versus Ordered at the frozen setting, on training years only.</aside>
+</section>

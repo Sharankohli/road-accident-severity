@@ -64,3 +64,13 @@ Important AI interactions (target: 5 entries, at least 1 per member). Each entry
   - tune on ~100,000 people drawn as whole accidents, grid from the guide (depth 4/6/8, learning rate 0.03/0.1, iterations 500–1000, `l2_leaf_reg`), `auto_class_weights="Balanced"` compared with none;
   - test years 2024–2025 not touched before the final evaluation; `RANDOM_STATE` everywhere; new libraries pinned.
 - **What we kept / changed:** kept the guide's design. Changed: two-stage search instead of the full grid, because one fit of 1,000 trees on 80,000 people takes about 1.5–2.5 minutes (measured; the whole search took 4 hours); `accident_subsample` reused from AutoML v0.1 instead of a second copy; 500 and 1000 iterations scored from the same 1000-tree model instead of early stopping on the validation fold; permutation importance and SHAP computed by the fold-1 model on fold-1 validation accidents only.
+
+### P5: Recommendations, report sections, demo and slides (M4b, Week 4)
+- **Member:** FOTSING TANKOU DAN KATEL (M4b)
+- **Date:** 2026-12-06
+- **Tool:** Claude (Claude Code in VS Code)
+- **Goal:** turn the existing interpretation results into recommendations for road-safety users, write the report sections "CatBoost and the paper" and "Interpretation and recommendations", build an oral demo with the final model, and make slides.
+- **First prompt (simple):** (in French) "do you have our chats?", then the Week 4 task list pasted as-is.
+- **Problem with the answer:** the task list says to use the final CatBoost and its SHAP factors for the demo, but the frozen test pass caches only probabilities, not the fitted model. It also asks for AI audit entries "from A12 onwards" although A12 was already used by M3.
+- **Improved prompt (with constraints):** the pasted task list itself carried the rules: no new computation for the recommendations (existing `catboost_check_*` tables only), state "associations, not causes", final model with **frozen settings and threshold** from `results/m4_final_plan.json`, never tune or retrain on 2024–2025 results, keep `RANDOM_STATE` and the `src/config.py` paths, new branch and PR to `main`.
+- **What we kept / changed:** the demo refits the final pipeline on the training years only, with the frozen settings, and compares its test scores with Song's cached ones when the cache is present (probabilities only, no metric). Its helpers are in `src/evaluation/demo.py`, not `src/models/`, because the frozen-test fingerprint hashes `src/models/`. The example people are drawn by a fixed seeded rule that looks neither at the score nor at the outcome. Audit entries start at A13. Two AI mistakes caught (A13, A14).

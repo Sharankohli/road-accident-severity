@@ -1,0 +1,17 @@
+<section id="check" class="sand footed">
+<p class="eyebrow">CatBoost · independent check</p>
+<h2>Two separate implementations, the same score</h2>
+<table class="fade-in d1">
+<tr><th></th><th>Final model (M4a, Song)</th><th>Independent check (M4b, Fotsing)</th></tr>
+<tr><td>Settings tested</td><td>4, predeclared</td><td>17, two-stage search</td></tr>
+<tr><td>Best setting</td><td>depth 8 · lr 0.1 · 500 trees · <i>Balanced</i> weights</td><td>depth 8 · lr 0.03 · 1,000 trees · no weights</td></tr>
+<tr class="hl"><td><b>Out-of-fold PR-AUC</b> (619,552 people)</td><td><b>0.6469</b></td><td><b>0.6471</b></td></tr>
+<tr><td>Recall / precision at F2 threshold</td><td>0.871 / 0.429 (threshold 0.424)</td><td>0.869 / 0.427 (threshold 0.147)</td></tr>
+</table>
+<div class="row fade-in d2" style="flex:0">
+<div class="col"><p class="lead">Gap <b>0.0002</b>, versus a fold standard deviation of about 0.005: the result does not depend on one person’s code or one lucky setting.</p></div>
+<div class="col"><p class="lead">Different settings, same score: CatBoost sits on a <b>plateau</b>. The thresholds differ only because <i>Balanced</i> weights push every score up.</p></div>
+</div>
+<p class="source">Same protocol for both: training years 2019–2023, 5 folds grouped by accident, F2 threshold chosen on out-of-fold predictions</p>
+<aside>Song and I built CatBoost separately. Different code, different searches, different best settings. Same PR-AUC to the third decimal. That is the strongest evidence that the result is robust. The thresholds look very different, but they give the same recall and precision; mine is unweighted, so its scores are calibrated probabilities.</aside>
+</section>

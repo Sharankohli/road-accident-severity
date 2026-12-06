@@ -37,6 +37,7 @@ All notebooks are in `notebooks/` and use only the training years 2019–2023, e
 | 05 | `05_catboost_interpretation.ipynb`: CatBoost, SHAP, permutation importance | M4a |
 | 05b | `05b_final_evaluation.ipynb`: frozen choices, one pass on 2024–2025 | M4a |
 | 05c | `05c_catboost_independent_check.ipynb`: independent CatBoost and high-risk situations (`python -m src.models.run_catboost_check`) | M4b |
+| 06 | `06_demo.ipynb`: oral demo, final CatBoost (frozen settings and threshold) on a few test-year people, score and top-3 SHAP factors; no test metric | M4b |
 
 ## Quick start
 
@@ -63,7 +64,7 @@ road-accident-severity/
 │   └── evaluation/     shared metrics and bootstrap confidence intervals
 ├── notebooks/          numbered notebooks (01_, 02_, ...)
 ├── results/            metric tables (CSV)
-├── report/             final report (PDF) and figures/
+├── report/             final report (PDF), figures/, sections/ (report text) and slides/
 ├── ai_governance/      supporting evidence for AI use
 ├── PROMPT_LOG.md       key AI prompts (≥1 per member)
 ├── AI_AUDIT.md         AI mistakes we caught (≥1 per member)

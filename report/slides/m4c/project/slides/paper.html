@@ -1,0 +1,11 @@
+<section id="paper" class="footed">
+<p class="eyebrow">CatBoost · the paper</p>
+<h2>32 of our 41 columns are categories. Target encoding leaks the label.</h2>
+<div class="row">
+<div class="card fade-in d1"><h3>The problem: prediction shift</h3><p>Replacing a category by its mean KSI rate uses the row’s own answer. Rare categories “know” their label, so the model over-trusts them and does worse on new data.</p></div>
+<div class="card fade-in d2"><h3>Idea 1: ordered target statistics</h3><p>Shuffle the rows. Encode row <i>k</i> with the KSI rate of its category computed only on the rows <b>before</b> it, plus a prior. No leakage, no data set aside.</p></div>
+<div class="card fade-in d3"><h3>Idea 2: ordered boosting</h3><p>Compute each row’s residual with a model that never saw that row. Plus: symmetric (oblivious) trees and automatic combinations of categories.</p></div>
+</div>
+<p class="source">Prokhorenkova et al., “CatBoost: unbiased boosting with categorical features”, NeurIPS 2018 (arXiv:1706.09516)</p>
+<aside>Why CatBoost fits our data: department, road type, manoeuvre, safety equipment are all categories. One-hot gives hundreds of sparse columns. Target encoding leaks the label: the paper calls this prediction shift. Its two answers are ordered target statistics and ordered boosting. Keep idea 2 in mind: we will see that our models do not actually use it.</aside>
+</section>

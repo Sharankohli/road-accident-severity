@@ -1,0 +1,14 @@
+<section id="finaltest" class="footed">
+<p class="eyebrow">CatBoost · final test, scored once</p>
+<h2>On unseen years 2024–2025, CatBoost beats the baseline</h2>
+<div class="row">
+<div class="col" style="flex:0 0 620px;justify-content:center;gap:48px">
+<div class="fade-in d1"><p class="big accentnum">0.630</p><p>PR-AUC of the final CatBoost (95% interval 0.626–0.635)</p></div>
+<div class="fade-in d2"><p class="big">+0.055</p><p>Paired gain over the logistic baseline (0.575), interval 0.052–0.058. No-skill level: 0.18.</p></div>
+<p class="fade-in d3">Stable across years: 0.636 in 2024, 0.625 in 2025. Recall 0.88 at the frozen threshold.</p>
+</div>
+<img class="figure fade-in d2" src="/_blob/5bfa3dccfe8ff23d276e8636966ae224" alt="Final test PR-AUC with 95% accident-bootstrap intervals for the logistic baseline, random forest, boosting and CatBoost" style="width:1000px;height:640px">
+</div>
+<p class="source">results/final_test.csv · intervals: bootstrap of whole accidents · the independent model was not scored on the test years</p>
+<aside>Song’s CatBoost was frozen before the test and scored once. My model was never scored on the test years: the test can only be used once, and my role is the independent check, not a second candidate.</aside>
+</section>

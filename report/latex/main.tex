@@ -18,8 +18,9 @@
 
 \title{\textbf{Road-Accident Severity Prediction}\\[4pt]
 \large Which crash situations kill or seriously injure people in France,\\ and how well can a model rank them?}
-\author{Sharan Raj JANAKIRAMAN \and Xinyu ZHU \and SONG Haoyu \and FOTSING TANKOU DAN KATEL\\[6pt]
-\small Machine Learning, ESILV A4 (DIA - 1), 2026--2027 \quad Code: \url{https://github.com/Sharankohli/road-accident-severity}}
+\author{Sharan Raj JANAKIRAMAN \quad Xinyu ZHU\\ SONG Haoyu \quad FOTSING TANKOU DAN KATEL\\[6pt]
+\small Machine Learning, ESILV A4 (DIA - 1), 2026--2027\\
+\small Code: \url{https://github.com/Sharankohli/road-accident-severity}}
 \date{December 2026}
 
 \begin{document}
@@ -30,7 +31,7 @@
 \end{abstract}
 
 \section{Business scope}
-\textbf{Problem.} About 3,000 people die each year on French roads and many more are seriously injured. Road authorities (the national road-safety observatory ONISR, departments that manage rural roads, city councils) have limited budgets: they must choose which roads, situations and road users to treat first. They know general risk factors, but cannot easily see how dozens of circumstances combine.
+\textbf{Problem.} Every year, road accidents in France kill several thousand people and seriously injure many more (111,702 people were killed or seriously injured in our 2019--2023 training data alone). Road authorities (the national road-safety observatory ONISR, departments that manage rural roads, city councils) have limited budgets: they must choose which roads, situations and road users to treat first. They know general risk factors, but cannot easily see how dozens of circumstances combine.
 
 \textbf{Decision supported.} \emph{Offline} prioritisation: ``in which situations does an accident most often kill or seriously injure someone, and where should prevention money go first?''. The model is not used in real time and does not judge individuals.
 
@@ -144,9 +145,9 @@ Logistic regression, decision tree, random forest, $k$-nearest neighbours and SV
 The first search did not finish in two hours (sparse input for trees, a linear SVM that did not converge). The quick fix tuned each model on a \emph{different} sample size (100,000 / 30,000 / 20,000 / 10,000 people), which made logistic regression look best. When the settings were retrained on all training years, the random forest and the tree caught up, so the ranking depended on sample size, not on the models. AutoML v0.2 fixes this: logistic regression, tree and forest are tuned on the same 100,000 people, kNN and SVM on the same 20,000, all five are scored on one identical sample, trees get a dense matrix, grids are wider and the SVM has no iteration cap.
 
 \begin{table}[H]\centering\small
-\begin{tabular}{lllrr}\toprule
+\setlength{\tabcolsep}{4pt}\begin{tabular}{lllrr}\toprule
 Model & Best setting (v0.2) & Same 20k people & Tuning sample & All training years \\\midrule
-Random forest & 200 trees, no depth limit, leaf 5 & 0.584 & 0.604 (100k) & \textbf{0.621} \\
+Random forest & 200 trees, no max depth, leaf 5 & 0.584 & 0.604 (100k) & \textbf{0.621} \\
 SVM (RBF) & $C=1$ & 0.582 & 0.582 (20k) & -- \\
 Logistic regression & $C=0.1$ & 0.576 & 0.590 (100k) & 0.589 \\
 $k$-NN & $k=25$, distance weights & 0.540 & 0.540 (20k) & -- \\
@@ -255,7 +256,7 @@ SONG Haoyu & M4a ensembles, nested stacking, accident bootstrap, CatBoost final 
 FOTSING TANKOU DAN KATEL & M4b independent CatBoost check, interpretation, recommendations, demo \\\bottomrule
 \end{tabularx}
 \normalsize
-\noindent Full details, prompts and audited AI mistakes are in \texttt{CONTRIBUTIONS.md}, \texttt{PROMPT\_LOG.md}, \texttt{AI\_AUDIT.md} and \texttt{ai\_governance/}.
+\sloppy\noindent Full details, prompts and audited AI mistakes are in \texttt{CONTRIBUTIONS.md}, \texttt{PROMPT\_LOG.md}, \texttt{AI\_AUDIT.md} and the \texttt{ai\_governance/} folder.
 
 \begin{thebibliography}{9}\small
 \bibitem{iranitalab2017} A. Iranitalab and A. Khattak, ``Comparison of four statistical and machine learning methods for crash severity prediction,'' \emph{Accident Analysis \& Prevention}, vol.~108, pp.~27--36, 2017.

@@ -39,7 +39,7 @@ Two team members built CatBoost separately, with different code and different se
 **Reading.**
 
 - The two scores differ by **0.0002**, far less than the fold-to-fold standard deviation (about 0.005). Two separate implementations, with different settings, reach the same PR-AUC. The result therefore does not depend on one person's code or on one lucky setting.
-- Different settings giving the same score is itself a finding: CatBoost sits on a **plateau** here. In the 17-setting search, every setting from depth 6 upwards was within about 0.004 PR-AUC, which is inside the noise.
+- Different settings giving the same score is itself a finding: CatBoost sits on a **plateau** here. In the 17-setting search, the 10 best settings were within 0.005 PR-AUC of each other (0.628 to 0.633), which is inside the fold-to-fold noise.
 - The two thresholds look very different (0.424 vs 0.147), but they describe the same operating point (recall 0.87, precision 0.43). `Balanced` class weights push every score up, so the threshold moves up with them. Without weights, the scores of the check model are calibrated: mean predicted 0.180 against an observed KSI rate of 0.180, with a largest gap between calibration bins of 0.007. This is why the risk table in the next section uses the check model's predictions as KSI rates.
 
 **Which model is final.** The final model is **Song's CatBoost**. It was frozen in `results/m4_final_plan.json` and scored **once** on the test years 2024–2025:

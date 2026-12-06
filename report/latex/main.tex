@@ -1,0 +1,267 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\textbf{Road-Accident Severity Prediction}\\[4pt]
+\large Which crash situations kill or seriously injure people in France,\\ and how well can a model rank them?}
+\author{Sharan Raj JANAKIRAMAN \and Xinyu ZHU \and SONG Haoyu \and FOTSING TANKOU DAN KATEL\\[6pt]
+\small Machine Learning, ESILV A4 (DIA - 1), 2026--2027 \quad Code: \url{https://github.com/Sharankohli/road-accident-severity}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Using the French police records of all injury road accidents (ONISR, 2019--2025; 871,115 people), we predict whether a person involved in an accident is \emph{killed or seriously injured} (KSI, 18.1\% of people) and explain which circumstances raise that risk, so that road-safety authorities can decide where to act first. Models were developed only on 2019--2023 with five cross-validation folds grouped by accident, and scored \emph{once} on the unseen years 2024--2025. A grid search over the course models (AutoML v0.1, then a corrected v0.2), ensembles and CatBoost were compared with a mandatory logistic-regression baseline. The final CatBoost model reaches a test PR-AUC of \textbf{0.630} (95\% accident-bootstrap interval 0.626--0.635), against 0.575 for the baseline (paired gain +0.055, interval 0.052--0.058), 0.251 for an expert rule and 0.18 for no skill. It finds 88\% of KSI people while flagging 39\% of all people. The model ranks \emph{situations} well but cannot reliably predict one person's outcome, because the data does not record speed, crash energy or alcohol. On 80 km/h rural roads, motorcyclists, cyclists, pedestrians and car occupants hitting a tree are killed or seriously injured in 65--81\% of cases, which leads to five recommendations for road authorities.
+\end{abstract}
+
+\section{Business scope}
+\textbf{Problem.} About 3,000 people die each year on French roads and many more are seriously injured. Road authorities (the national road-safety observatory ONISR, departments that manage rural roads, city councils) have limited budgets: they must choose which roads, situations and road users to treat first. They know general risk factors, but cannot easily see how dozens of circumstances combine.
+
+\textbf{Decision supported.} \emph{Offline} prioritisation: ``in which situations does an accident most often kill or seriously injure someone, and where should prevention money go first?''. The model is not used in real time and does not judge individuals.
+
+\textbf{Machine-learning task.} Binary classification of each person involved in an injury accident: KSI (killed within 30 days, or hospitalised more than 24 hours) or not, from the circumstances recorded by the police, plus the interpretation of which factors drive the risk. The question is retrospective: the data contains only injury accidents, so the model estimates \emph{severity given an accident}, not the probability of having one.
+
+\textbf{Link with our major (DIA, Data Engineering \& AI).} The project combines data engineering (28 inconsistent yearly files joined into one person-level table), machine learning on a large imbalanced dataset, rigorous evaluation and model interpretation for a public-sector user.
+
+\textbf{Measurable objective.} Beat the logistic-regression baseline and an expert rule on PR-AUC on the unseen years 2024--2025, with a confidence interval on the gain, and produce a ranked, interpretable list of high-risk situations.
+
+\section{Related work}
+Crash-severity prediction is an established topic. Classic comparisons of statistical and machine-learning methods (multinomial logit, nearest neighbours, support vector machines and random forests) found that the choice of evaluation matters as much as the model, and proposed cost-based comparisons \cite{iranitalab2017}. Recent work favours gradient-boosted trees, often with SHAP explanations \cite{lundberg2017}. For categorical data such as police records, CatBoost encodes categories with ordered target statistics to avoid target leakage \cite{prokhorenkova2018}.
+
+On the French BAAC data specifically, we found student and practitioner projects (GitHub repositories, blog posts) but \textbf{no peer-reviewed benchmark} with the same target, split and metric. Existing work uses different targets (four ordinal levels, fatal only), random splits, accuracy or F1 on balanced resamples, so their numbers are not comparable with ours. We therefore compare against our own baselines on identical folds and test years, which is the fairer reference. Because 82\% of people are not KSI, we follow \cite{saito2015} and use the precision--recall curve rather than accuracy or ROC alone.
+
+\section{Data}
+\subsection{Source and licence}
+ONISR ``bases de donn\'ees annuelles des accidents corporels de la circulation routi\`ere'' (data.gouv.fr, Licence Ouverte 2.0), 2019--2025 \cite{onisr}: four linked CSV files per year (accidents, locations, vehicles, users), 28 files in total. The data is public and free to reuse with attribution.
+
+\subsection{Cleaning and joining (M1)}
+The files are not consistent from year to year, so each problem was checked against the official dictionary before fixing it:
+\begin{itemize}
+\item The accident identifier has a different name in 2022, and a 2025 header contains a hidden line break.
+\item ``Unknown'' is written in several ways (\texttt{-1}, empty, ``.'', N/A) and was unified. The value 0 is \emph{not} always missing: in \texttt{obs}, 0 means ``no fixed obstacle'' (557,062 vehicles), so missing codes were defined column by column.
+\item Month and department are written ``1'' in some years and ``01'' in others; this was found because months looked different between training and test years.
+\item Since 2023 some accidents have several location rows. Joining all of them would duplicate people, so we keep one: the road with the highest speed limit.
+\item Speed limits of 1--9 km/h or above 130 km/h, and ages above 100, were set to missing (outliers that are recording errors).
+\end{itemize}
+\textbf{Result:} 871,115 people from 382,721 accidents, 46 columns. The original severity column was removed after building the target, so a model can never see the answer.
+
+\subsection{Exploration}
+\textbf{Imbalance.} 18.1\% of people are KSI, stable every year (17.3--18.6\%). A model always answering ``not KSI'' would be 82\% accurate while finding nobody, so accuracy is not used.
+
+\textbf{Missing values.} Most columns have less than 2\% missing. The two emptiest columns were dropped. Pedestrian-only columns are empty for drivers and passengers: for them ``missing'' means ``not a pedestrian'' and is kept as information.
+
+\textbf{Main associations} (training years, raw rates): hitting a tree 56\% KSI (no obstacle 15\%); 80 km/h roads 39\% (30 km/h or less 11\%); motorcyclists 36\% (car occupants 12\%); no safety equipment 39\% (16\%); night without street lights 29\% (lit 14\%); age 75+ 33\% (25--44 years 15\%). These are associations, and many factors overlap (trees are mostly beside fast rural roads), which motivates a multivariate model.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{eda_03_ksi_by_factor.png}
+\caption{KSI rate by road user, speed limit, area, light, obstacle and age (training years 2019--2023). Black bars: 95\% intervals; red line: overall rate.}
+\end{figure}
+
+\section{Problem formalisation and evaluation protocol}
+\textbf{Unit and target.} One row per person; $y=1$ if KSI. \textbf{Inputs:} 9 numeric and 32 categorical circumstances known after the accident is recorded (road user, age, seat, safety equipment, road category, speed limit, light, weather, collision type, obstacle, manoeuvre, department, and so on). Identifiers and outcome-derived columns are excluded.
+
+\textbf{Split by year.} Training and validation on 2019--2023 (619,552 people, 273,226 accidents); test on 2024--2025 (251,563 people, 109,495 accidents), used once at the very end. This mimics real use: learn from the past, apply to later years.
+
+\textbf{Cross-validation grouped by accident.} 82\% of accidents involve two or more people who share the same circumstances. Splitting them between training and validation would let the model ``recognise'' the accident. We use 5 stratified folds grouped by accident (\texttt{StratifiedGroupKFold}, seed 42); no accident appears on both sides of any fold and each fold has an 18.0\% KSI rate.
+
+\textbf{Metrics.} Main metric: \textbf{PR-AUC} (average precision): how well KSI people are ranked above the others; no skill = 0.18. Also ROC-AUC, recall (share of KSI people found), precision (share of alarms that are right) and
+\[ F_2 = \frac{5\,P\,R}{4P+R}, \]
+which weights recall more, because missing a dangerous situation costs more than a false alarm. The decision threshold is the one maximising $F_2$ on \emph{out-of-fold training predictions}, never on the test years.
+
+\textbf{Uncertainty.} 95\% percentile bootstrap intervals with 1,000 resamples of \emph{whole accidents} (people of one accident are dependent), and paired intervals for differences between models computed on the same resamples.
+
+\section{Features, preprocessing and feature selection (M2)}
+\textbf{Feature engineering.} Age, hour, night, weekday and weekend, a simplified road-user type, safety-equipment flags and an overseas flag. Excluded: identifiers, raw date and time, the commune code (25,588 values) and the third safety-equipment column, whose recording changed between training and test years.
+
+\textbf{Preprocessing inside the pipeline.} Numeric features: median imputation, a missing-value indicator, and scaling for linear models. Categorical features: missing kept as its own category, one-hot encoding with rare categories grouped. This gives \textbf{394 columns}. Every step is part of a scikit-learn \texttt{Pipeline}, so it is refitted on the training part of each fold (no leakage).
+
+\textbf{Feature selection.} Two families were placed inside the pipeline before logistic regression (5 grouped folds):
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}\toprule
+Configuration & Columns kept (of 394) & Mean PR-AUC \\\midrule
+All features & 394 & 0.5889 \\
+L1 logistic, $C=0.05$ & about 297 & 0.5888 \\
+L1 logistic, $C=0.02$ & about 250 & 0.5885 \\
+L1 logistic, $C=0.005$ & about 138 & 0.5825 \\
+Mutual information, $k=200$ & 200 & 0.5853 \\
+Mutual information, $k=100$ & 100 & 0.5769 \\
+Mutual information, $k=50$ & 50 & 0.5531 \\\bottomrule
+\end{tabular}
+\caption{Feature selection inside cross-validation.}
+\end{table}
+L1 with $C=0.02$ removes 36\% of the columns for a loss of 0.0004. Thirty-nine columns were kept by every selector in every fold (age, speed limit, hour, road-user type, obstacle, light, seat position, safety equipment). Since the gain in speed is small, all features are kept as the reference.
+
+\textbf{Leakage demonstration.} On 100,000 people we ran three classic mistakes on purpose and compared them with the correct version (same folds, same model):
+\begin{table}[H]\centering\small
+\begin{tabular}{llr}\toprule
+Case & Wrong version & Wrong $-$ right PR-AUC \\\midrule
+A. Preprocessing & fitted on all data before CV & $-0.0001$ \\
+B. Feature selection & features ranked with validation labels & $+0.0002$ \\
+C. Grouping & row-level KFold & $+0.0017$ \\\bottomrule
+\end{tabular}
+\caption{Leakage demonstration. With a row-level split, 81\% of validation people had someone from the same accident in training.}
+\end{table}
+The wrong versions are optimistic in B and C, as expected. The gaps are small on this data, but a biased score cannot be trusted to choose a model, so the correct protocol was kept everywhere.
+
+\section{Baselines and AutoML (M3)}
+\subsection{Baselines}
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrr}\toprule
+Model (training years) & PR-AUC & ROC-AUC & Precision & Recall & $F_2$ \\\midrule
+Majority class & 0.180 & 0.500 & -- & 0.000 & 0.000 \\
+Expert rule$^{*}$ & 0.251 & 0.654 & 0.282 & 0.699 & 0.540 \\
+Logistic regression (threshold 0.5) & 0.589 & 0.872 & 0.436 & 0.819 & 0.697 \\
+Logistic regression ($F_2$ threshold 0.415) & 0.589 & 0.872 & 0.396 & 0.874 & 0.705 \\\bottomrule
+\end{tabular}
+\caption{Baselines. $^{*}$KSI if pedestrian, motorcyclist or road limited to 80 km/h or more: a rule a road-safety expert could write without a model. Logistic regression is scored out-of-fold.}
+\end{table}
+The rule finds 70\% of KSI people but raises an alarm for 45\% of everyone. Logistic regression more than doubles its PR-AUC.
+
+\subsection{AutoML v0.1: grid search (LAB 6 Part II)}
+Logistic regression, decision tree, random forest, $k$-nearest neighbours and SVM were tuned with \texttt{GridSearchCV}, scored on PR-AUC with the grouped folds, preprocessing inside the pipeline and train scores recorded. The LAB 6 traps are avoided: no accuracy, no 2-fold CV, no random split, no scaling outside the pipeline, no selection on the test set, and shallow models included. The decision tree shows the bias--variance trade-off clearly (Figure~\ref{fig:bv}): with one person per leaf and no depth limit, the training PR-AUC is 1.000 but the validation PR-AUC is 0.296; forcing 100 people per leaf keeps both close.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\textwidth]{m3_tree_bias_variance.png}
+\caption{Decision tree: PR-AUC on training and validation folds by maximum depth.}\label{fig:bv}
+\end{figure}
+
+\subsection{AutoML v0.2: correcting an unfair comparison}
+The first search did not finish in two hours (sparse input for trees, a linear SVM that did not converge). The quick fix tuned each model on a \emph{different} sample size (100,000 / 30,000 / 20,000 / 10,000 people), which made logistic regression look best. When the settings were retrained on all training years, the random forest and the tree caught up, so the ranking depended on sample size, not on the models. AutoML v0.2 fixes this: logistic regression, tree and forest are tuned on the same 100,000 people, kNN and SVM on the same 20,000, all five are scored on one identical sample, trees get a dense matrix, grids are wider and the SVM has no iteration cap.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lllrr}\toprule
+Model & Best setting (v0.2) & Same 20k people & Tuning sample & All training years \\\midrule
+Random forest & 200 trees, no depth limit, leaf 5 & 0.584 & 0.604 (100k) & \textbf{0.621} \\
+SVM (RBF) & $C=1$ & 0.582 & 0.582 (20k) & -- \\
+Logistic regression & $C=0.1$ & 0.576 & 0.590 (100k) & 0.589 \\
+$k$-NN & $k=25$, distance weights & 0.540 & 0.540 (20k) & -- \\
+Decision tree & depth 18, leaf 100 & 0.520 & 0.558 (100k) & 0.584 \\\bottomrule
+\end{tabular}
+\caption{AutoML v0.2 (cross-validated PR-AUC). kNN and SVM are not retrained on all years: their cost grows too fast with the number of rows.}
+\end{table}
+With identical data the random forest beats logistic regression. Flexible models gain from more data (tree: 0.530 on 30k, 0.558 on 100k, 0.584 on all data); logistic regression does not. kNN memorises its training folds completely (training PR-AUC 1.000): with 394 one-hot columns, distances carry little information.
+
+\section{Ensembles and CatBoost (M4)}
+\subsection{Ensembles}
+Bagging of the tuned tree, histogram gradient boosting, soft voting and stacking were built from the M3 settings. Stacking is \emph{nested}: inside each outer fold, the meta-model (a logistic regression) learns from inner grouped out-of-fold predictions, so it never sees predictions made with the outer validation labels.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Model (out-of-fold, 619,552 people) & PR-AUC & ROC-AUC & Recall & Precision \\\midrule
+Logistic regression & 0.589 & 0.872 & 0.875 & 0.396 \\
+Decision tree & 0.583 & 0.862 & 0.858 & 0.389 \\
+Bagging & 0.604 & 0.872 & 0.878 & 0.388 \\
+Random forest & 0.614 & 0.878 & 0.878 & 0.400 \\
+Soft voting & 0.625 & 0.881 & 0.873 & 0.409 \\
+Stacking (nested) & 0.625 & 0.881 & 0.873 & 0.408 \\
+Gradient boosting & 0.630 & 0.884 & 0.872 & 0.416 \\
+\textbf{CatBoost} & \textbf{0.647} & \textbf{0.890} & 0.871 & 0.429 \\\bottomrule
+\end{tabular}
+\caption{All models on the training years, out-of-fold, recall and precision at each model's $F_2$ threshold.}
+\end{table}
+
+\subsection{CatBoost, the algorithm from outside the course}
+CatBoost \cite{prokhorenkova2018} addresses a problem central to our data: 32 of 41 inputs are categories. Replacing a category by its mean KSI rate uses the label of the row being encoded (target leakage, a ``prediction shift''). CatBoost orders the rows randomly and encodes row $k$ only with the rows before it:
+\[ \hat{x}_k=\frac{\sum_{j<k,\;x_j=x_k} y_j + a\,p}{\#\{j<k:\;x_j=x_k\} + a}, \]
+so a row's own label is never used. The paper's second idea, \emph{ordered boosting}, applies the same principle to residuals. \textbf{Limitation:} our selected model trains with \texttt{boosting\_type="Plain"} (CPU time), so we test CatBoost's handling of categories but not ordered boosting. We did not measure Ordered vs Plain.
+
+\textbf{Independent check.} Two team members implemented CatBoost separately (4 vs 17 settings, different code). They reach out-of-fold PR-AUCs of \textbf{0.6469} and \textbf{0.6471}, a difference of 0.0002, far below the fold-to-fold standard deviation (about 0.005). The 10 best of the 17 settings lie within 0.005 of each other: CatBoost sits on a plateau, and the result does not depend on one implementation or one lucky setting. Without class weights the check model is well calibrated (mean prediction 0.180 vs observed 0.180).
+
+\section{Final evaluation on the test years}
+Models and thresholds were frozen in a plan file \emph{before} any test prediction; each model was then refitted on all training years and scored once on 2024--2025.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+Model & Test PR-AUC (95\% CI) & Gain vs baseline (95\% CI) & Recall / precision \\\midrule
+Logistic baseline & 0.575 (0.570--0.580) & -- & 0.880 / 0.383 \\
+Random forest & 0.604 (0.599--0.609) & +0.029 (0.026--0.032) & 0.882 / 0.390 \\
+Gradient boosting & 0.617 (0.612--0.622) & +0.042 (0.040--0.045) & 0.876 / 0.403 \\
+\textbf{CatBoost (final)} & \textbf{0.630 (0.626--0.635)} & \textbf{+0.055 (0.052--0.058)} & 0.878 / 0.413 \\\bottomrule
+\end{tabular}
+\caption{Final test, 251,563 people, scored once. Intervals: 1,000 bootstrap resamples of whole accidents.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{m4_final_pr_auc_ci.png}
+\caption{Test PR-AUC with 95\% accident-bootstrap intervals.}
+\end{figure}
+
+The gain of CatBoost over the baseline is clearly above zero. The test score is close to the training score (0.647 out-of-fold), so there is no sign of overfitting. All models lose a little between 2024 (CatBoost 0.636) and 2025 (0.626), a small drift over time.
+
+\section{Error analysis and interpretation}
+\textbf{Where the model fails.} At its threshold the model finds 88\% of KSI people but only 41\% of its alarms are right. Recall is above 0.89 for motorcyclists, pedestrians, cyclists and moped riders, and lowest for protected users: heavy-goods-vehicle occupants 0.65, vans 0.72, e-scooters 0.72, bus and coach users 0.14 (only 133 KSI people). Car occupants, the largest group, make up most of the missed cases. In these crashes severity depends on what the data does not record: real speed, crash energy, alcohol, how the belt was worn. This is mainly a \textbf{data limit}, not a model limit.
+
+\textbf{Which factors matter.} Permutation importance on held-out accidents ranks department (PR-AUC drop 0.096), road user (0.083), safety equipment (0.068), moving obstacle (0.037), age (0.037) and fixed obstacle (0.026) first; SHAP agrees on road user, safety equipment, department and age. Safety equipment mostly identifies the user (``helmet'' means a two-wheeler), and department partly reflects rural roads and possibly local recording of hospital stays, so neither is read as a causal lever. Night matters little once the place is known: unlit roads are rural roads.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lllrc}\toprule
+Road user & Speed limit & Obstacle hit & People & Observed KSI (95\% CI) \\\midrule
+Motorcycle $>$50cc & 80 km/h & other than tree & 2,375 & 78\% (76--79) \\
+Pedestrian & 90--110 km/h & none & 565 & 81\% (78--84) \\
+Pedestrian & 80 km/h & none & 892 & 76\% (73--79) \\
+Motorcycle $>$50cc & 80 km/h & none & 7,933 & 68\% (67--69) \\
+Bicycle & 80 km/h & none & 2,519 & 67\% (65--69) \\
+Car & 80 km/h & tree & 4,502 & 65\% (64--66) \\\bottomrule
+\end{tabular}
+\caption{Riskiest situations (training years, at least 300 people). The average KSI rate is 18\%. Predicted rates fall inside the observed interval for 9 of the 10 riskiest situations.}
+\end{table}
+
+\textbf{Recommendations for road authorities} (associations, not causes; each is a ``where to look first'' to confirm locally):
+\begin{enumerate}
+\item \textbf{Treat roadside obstacles on 80 km/h roads, trees first}: 65\% KSI for car occupants hitting a tree, against 26\% with no obstacle.
+\item \textbf{Protect motorcyclists on rural roads}: 68\% KSI on 80 km/h roads (27\% at 50 km/h); motorcyclist-friendly guard rails in bends where crashes cluster.
+\item \textbf{Separate pedestrians and cyclists from fast traffic}: 76--81\% KSI for pedestrians on 80--110 km/h roads, 67\% for cyclists at 80 km/h, against 24\% and 12\% at 30 km/h or less.
+\item \textbf{In towns, think in volume}: pedestrians on 50 km/h roads have a lower rate (32\%) but are the second-largest source of KSI people (about 9,900 over five years).
+\item \textbf{Use the model to rank, not to blame}: department rankings and individual scores mix real risk with recording practices.
+\end{enumerate}
+
+\section{Discussion and limitations}
+\begin{itemize}
+\item \textbf{Ranking, not individual prediction.} Precision is 41\%: the model is a tool to prioritise situations, not a diagnosis for one person.
+\item \textbf{Missing information.} No speed driven, alcohol, drugs or crash energy; this caps performance. Several different models and two independent CatBoost implementations stop at the same level, which points to the data.
+\item \textbf{Scores are not probabilities} for class-weighted models: they overestimate the observed KSI rate and are read against the threshold. The unweighted check model is calibrated.
+\item \textbf{Weak groups}: bus and coach users, heavy goods vehicles, vans, low-speed urban crashes.
+\item \textbf{Drift}: PR-AUC lower in 2025 than in 2024 for every model; the model should be monitored and retrained.
+\item \textbf{Methodological limits}: CatBoost in Plain mode only; kNN and SVM tuned on 20,000 people; bootstrap intervals do not include retraining or tuning uncertainty; a first grid search compared models unfairly and was corrected (v0.2).
+\item \textbf{Associations, not causes}: recommendations need local studies before any road work.
+\end{itemize}
+\textbf{Possible improvements:} compare Ordered vs Plain boosting on the training years; calibrate the final scores; add road geometry or traffic data; monitor and retrain on new years.
+
+\section{Conclusion}
+A carefully validated pipeline (year split, folds grouped by accident, preprocessing inside the pipeline, test used once) shows that machine learning clearly beats both an expert rule and a logistic-regression baseline at ranking severe crash situations: CatBoost reaches a test PR-AUC of 0.630, a gain of +0.055 (0.052--0.058) over the baseline. Its value for road authorities lies in the ranked, interpretable list of situations: on 80 km/h rural roads, unprotected users and car occupants hitting trees are killed or seriously injured in two cases out of three. Its main limit comes from what police records cannot see.
+
+\section*{Contributions}
+\small
+\begin{tabularx}{\textwidth}{lX}\toprule
+Member & Module and main work \\\midrule
+Sharan Raj JANAKIRAMAN & M1 data pipeline and EDA; M3 metrics, baselines, AutoML v0.1 and v0.2, bias--variance and error analysis; repository, reviews and report assembly \\
+Xinyu ZHU & M2 year split and grouped folds, features, preprocessing pipeline, feature selection, leakage demonstration \\
+SONG Haoyu & M4a ensembles, nested stacking, accident bootstrap, CatBoost final model, frozen final test \\
+FOTSING TANKOU DAN KATEL & M4b independent CatBoost check, interpretation, recommendations, demo \\\bottomrule
+\end{tabularx}
+\normalsize
+\noindent Full details, prompts and audited AI mistakes are in \texttt{CONTRIBUTIONS.md}, \texttt{PROMPT\_LOG.md}, \texttt{AI\_AUDIT.md} and \texttt{ai\_governance/}.
+
+\begin{thebibliography}{9}\small
+\bibitem{iranitalab2017} A. Iranitalab and A. Khattak, ``Comparison of four statistical and machine learning methods for crash severity prediction,'' \emph{Accident Analysis \& Prevention}, vol.~108, pp.~27--36, 2017.
+\bibitem{lundberg2017} S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems 30 (NeurIPS)}, 2017.
+\bibitem{prokhorenkova2018} L. Prokhorenkova, G. Gusev, A. Vorobev, A.~V. Dorogush and A. Gulin, ``CatBoost: unbiased boosting with categorical features,'' in \emph{Advances in Neural Information Processing Systems 31 (NeurIPS)}, 2018. arXiv:1706.09516.
+\bibitem{saito2015} T. Saito and M. Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,'' \emph{PLOS ONE}, 10(3):e0118432, 2015.
+\bibitem{onisr} ONISR (Observatoire national interminist\'eriel de la s\'ecurit\'e routi\`ere), ``Bases de donn\'ees annuelles des accidents corporels de la circulation routi\`ere,'' data.gouv.fr, Licence Ouverte 2.0, files for 2019--2025.
+\end{thebibliography}
+\end{document}

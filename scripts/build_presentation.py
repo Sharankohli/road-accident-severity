@@ -135,216 +135,188 @@ def pic(slide, path, x, y, w=None, h=None):
     return slide.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(w) if w else None, Inches(h) if h else None)
 
 
+
+def section_tag(slide, label):
+    text(slide, 0.6, 0.2, 8, 0.3, label, size=12, bold=True, color=ORANGE)
+
+
+def flow(slide, y, items, last_accent=True, h=0.85, size=17):
+    n = len(items); gap = 0.35; w = (12.1 - gap * (n - 1)) / n
+    for i, t in enumerate(items):
+        x = 0.6 + i * (w + gap)
+        box(slide, x, y, w, h, fill=ORANGE if (last_accent and i == n - 1) else NAVY)
+        text(slide, x + 0.1, y, w - 0.2, h, t, size=size, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def table(slide, x, y, w, rows, widths, size=16, hl_col=None):
+    t = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(0.42 * len(rows))).table
+    for j, wd in enumerate(widths):
+        t.columns[j].width = Inches(wd)
+    for i, r in enumerate(rows):
+        t.rows[i].height = Inches(0.42)
+        for j, v in enumerate(r):
+            c = t.cell(i, j); c.fill.solid()
+            c.fill.fore_color.rgb = NAVY if i == 0 else (CARD if i % 2 else WHITE)
+            c.margin_top = c.margin_bottom = Inches(0.04)
+            tf = c.text_frame; tf.text = v; tf.word_wrap = True
+            p = tf.paragraphs[0]
+            f = p.runs[0].font; f.name = FONT; f.size = Pt(size - 1 if i == 0 else size); f.bold = (i == 0 or j == hl_col)
+            f.color.rgb = WHITE if i == 0 else (ORANGE if j == hl_col else NAVY)
+            c.vertical_anchor = MSO_ANCHOR.MIDDLE
+    return t
+
+
+GROUP = "GROUP PRESENTATION · 5 MIN"
+
 # 1 Title
 s = prs.slides.add_slide(BLANK); bg(s, NAVY)
-text(s, 0.8, 1.2, 11, 0.5, "ESILV A4 · Machine Learning · DIA - 1 · 2026–2027", size=16, bold=True, color=ORANGE)
-text(s, 0.8, 1.9, 11.5, 1.6, "Road-Accident Severity Prediction", size=48, bold=True, color=WHITE)
-text(s, 0.8, 3.3, 11, 1.2, "Which crash situations kill or seriously injure people in France, and how well can a model rank them?", size=24, color=LIGHTTXT)
-text(s, 0.8, 5.4, 11.5, 0.9, ["Sharan Raj JANAKIRAMAN · Xinyu ZHU · SONG Haoyu · FOTSING TANKOU DAN KATEL"], size=18, color=WHITE)
-notes(s, "Sharan: Good morning. We are Sharan, Xinyu, Song and Fotsing. Our project uses French police data on road accidents to find which crash situations are the most dangerous, so that road-safety authorities know where to act first.")
+text(s, 0.8, 1.1, 11, 0.5, "ESILV A4 · Machine Learning · DIA - 1 · 2026–2027", size=16, bold=True, color=ORANGE)
+text(s, 0.8, 1.8, 11.5, 1.2, "Road-Accident Severity Prediction", size=48, bold=True, color=WHITE)
+text(s, 0.8, 3.1, 11, 1.2, "Which crash situations kill or seriously injure people in France, and where should road authorities act first?", size=24, color=LIGHTTXT)
+text(s, 0.8, 5.2, 11.5, 0.5, "Sharan Raj JANAKIRAMAN · Xinyu ZHU · SONG Haoyu · FOTSING TANKOU DAN KATEL", size=18, color=WHITE)
+text(s, 0.8, 5.8, 11.5, 0.5, "Part 1: group presentation (5 min) · Part 2: live demo · Part 3: individual walkthroughs (3 min each)", size=16, color=LIGHTTXT)
+notes(s, "Sharan (15 s): Hello, we are Sharan, Xinyu, Song and Fotsing. Our project predicts which road-accident situations kill or seriously injure people in France, to help road authorities decide where to act first. We follow your structure: group presentation, live demo, then each of us walks through our own part.")
 
-# 2 Problem in one picture
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "Our goal: show road authorities where crashes are deadliest", "Sharan")
-steps = [("Police records", "Every injury accident in France, 2019–2025"),
-         ("Clean the data", "One row per person involved in a crash"),
-         ("Train a model", "Learns which situations are severe"),
-         ("Risk map", "Ranked list of dangerous situations")]
-for i, (t, b) in enumerate(steps):
-    x = 0.6 + i * 3.15
-    box(s, x, 2.0, 2.75, 2.2, fill=CARD if i < 3 else ORANGE)
-    col = WHITE if i == 3 else NAVY
-    text(s, x + 0.25, 2.25, 2.25, 0.6, t, size=22, bold=True, color=col)
-    text(s, x + 0.25, 2.95, 2.25, 1.1, b, size=16, color=WHITE if i == 3 else GREY)
-    if i < 3:
-        a = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + 2.8), Inches(2.9), Inches(0.3), Inches(0.4))
-        a.fill.solid(); a.fill.fore_color.rgb = NAVY; a.line.fill.background()
-text(s, 0.6, 4.6, 12, 1.4, [[("Who uses it: ", {"bold": True, "color": NAVY}), ("ONISR (national road-safety observatory), departments that manage rural roads, city councils.", {})],
-                            [("What we predict: ", {"bold": True, "color": NAVY}), ("for each person in an accident, are they killed or seriously injured (KSI)?", {})]], size=18)
-takeaway(s, "the model helps decide where prevention money saves the most lives.")
-notes(s, "Sharan: Road authorities have limited budgets. They must choose which roads and situations to treat first. We take every police-recorded injury accident, clean it into one row per person, train a model to recognise severe situations, and turn it into a ranked risk map. KSI means killed within 30 days or in hospital for more than 24 hours. It is offline planning, not real-time prediction.")
+# 2 Business case
+s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 1 / 7")
+header(s, "Business case: help road authorities spend prevention money where it saves lives", "Sharan")
+card(s, 0.6, 1.75, 3.9, 2.35, "Business problem", "Limited budgets: which roads, situations and road users should be treated first?")
+card(s, 4.7, 1.75, 3.9, 2.35, "Dataset", "ONISR police records 2019–2025, 28 open CSV files, 871,115 people in 382,721 accidents.")
+card(s, 8.8, 1.75, 3.9, 2.35, "ML problem", "Binary classification per person: killed or seriously injured (KSI) or not. 41 inputs.")
+box(s, 0.6, 4.35, 12.1, 1.85, fill=CARD)
+text(s, 0.9, 4.5, 11.5, 1.6, [[("Objective: ", {"bold": True, "color": NAVY}), ("beat a logistic baseline and an expert rule on PR-AUC on years the model has never seen, and produce a ranked risk map of situations.", {})],
+                            [("Split: ", {"bold": True, "color": NAVY}), ("train on 2019–2023, test once on 2024–2025.  ", {}), ("Metric: ", {"bold": True, "color": NAVY}), ("PR-AUC, because only 18% of people are KSI.", {})]], size=18)
+takeaway(s, "we predict severity once an accident has happened, to rank dangerous situations.")
+notes(s, "Sharan (40 s): Road authorities have limited budgets. Our users are ONISR, the departments that manage rural roads and city councils. The data is the official police record of every injury accident, 871 thousand people. For each person we predict KSI: killed within 30 days or in hospital more than 24 hours. We learn on 2019 to 2023 and test once on 2024 and 2025, like real use. We use PR-AUC because the classes are imbalanced.")
 
-# 3 Data
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "The data: 871,115 people from 382,721 accidents", "Sharan")
-for i, (n, l) in enumerate([("871,115", "people involved"), ("7 years", "2019 to 2025, 28 files"), ("18%", "killed or seriously injured")]):
-    box(s, 0.6, 1.75 + i * 1.5, 3.6, 1.3)
-    text(s, 0.85, 1.85 + i * 1.5, 3.2, 0.7, n, size=34, bold=True, color=ORANGE if i == 2 else NAVY)
-    text(s, 0.85, 2.55 + i * 1.5, 3.2, 0.4, l, size=16, color=GREY)
-bar_chart(s, 4.6, 1.6, 8.1, 4.7, ["Night, no street lights", "Age 75+", "Motorcyclist", "80 km/h road", "No safety equipment", "Hit a tree"],
-          [0.29, 0.33, 0.36, 0.39, 0.39, 0.56], "Share killed or seriously injured (average: 18%)", fmt='0%', maxv=0.7)
-takeaway(s, "only 18% are severe, so accuracy is useless: saying “not severe” every time is already 82% right.")
-notes(s, "Sharan: The data is the official open data of ONISR. Cleaning was the hard part: codes changed between years, zero did not always mean missing, and since 2023 some accidents have several location rows. The chart shows the raw severe rate by situation: hitting a tree, 80 km/h roads, motorcyclists and older people stand out. Because only 18% are severe, we cannot use accuracy.")
+# 3 EDA & preprocessing
+s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 2 / 7")
+header(s, "EDA and preprocessing: imbalanced data, messy codes, strong risk patterns", "Xinyu")
+bar_chart(s, 0.6, 1.55, 6.3, 4.55, ["Night, no lights", "Age 75+", "Motorcyclist", "80 km/h road", "Hit a tree"],
+          [0.29, 0.33, 0.36, 0.39, 0.56], "Share KSI by situation (average 18%)", fmt='0%', maxv=0.7)
+text(s, 7.2, 1.65, 5.5, 4.6, [[("Imbalance: ", {"bold": True, "color": NAVY}), ("18% KSI, stable every year, so no accuracy.", {})],
+                             [("Missing values: ", {"bold": True, "color": NAVY}), ("codes checked column by column (0 = “no obstacle”, not missing).", {})],
+                             [("Outliers: ", {"bold": True, "color": NAVY}), ("speed limits under 10 or over 130 km/h and ages over 100 set to missing.", {})],
+                             [("Transformations: ", {"bold": True, "color": NAVY}), ("median imputation, scaling, one-hot encoding: 394 columns, all fitted inside each training fold.", {})]], size=17)
+takeaway(s, "preprocessing lives inside the pipeline, so no information leaks from validation data.")
+notes(s, "Xinyu (40 s): Only 18% of people are KSI, so accuracy would be misleading. Cleaning was hard: codes change between years and zero does not always mean missing. We set impossible speeds and ages to missing. The chart shows strong raw patterns: hitting a tree, 80 km/h roads and motorcyclists. All transformations, imputation, scaling and one-hot encoding, are inside a scikit-learn Pipeline fitted on each training fold.")
 
-# 4 How we test fairly
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "How we test fairly: the model is always scored on crashes it never saw", "Xinyu")
-box(s, 0.6, 1.75, 8.1, 0.9, fill=NAVY)
-text(s, 0.85, 1.75, 7.6, 0.9, "Train: 2019 to 2023  (619,552 people)", size=20, bold=True, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
-box(s, 8.9, 1.75, 3.8, 0.9, fill=ORANGE)
-text(s, 9.1, 1.75, 3.4, 0.9, "Test: 2024–2025, used once", size=20, bold=True, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
-card(s, 0.6, 3.0, 3.9, 3.2, "Grouped by accident", "People in the same crash share the same road and speed. They always stay together, so the model cannot recognise a crash it trained on.", num=1)
-card(s, 4.7, 3.0, 3.9, 3.2, "PR-AUC, not accuracy", "Measures how well the model puts severe cases at the top of its list. Random guessing scores 0.18.", num=2)
-card(s, 8.8, 3.0, 3.9, 3.2, "Confidence intervals", "We resample whole accidents 1,000 times to see how much the score could vary.", num=3)
-takeaway(s, "train on the past, test once on the future, never mix people from the same crash.")
-notes(s, "Xinyu: To trust our scores, we split by year: we learn on 2019 to 2023 and test only once on 2024 and 2025, like real use. Inside the training years we use 5 folds grouped by accident, because 82% of accidents involve two or more people who share the same circumstances. Our main score is PR-AUC: it rewards putting severe cases first. A random model gets 0.18.")
-
-# 5 Features and leakage
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "Preparing the data inside each fold stops information leaking", "Xinyu")
-flow = ["41 circumstances", "Fill gaps + encode", "394 columns", "Model"]
-for i, t in enumerate(flow):
-    x = 0.6 + i * 3.15
-    box(s, x, 1.8, 2.7, 0.9, fill=NAVY if i < 3 else ORANGE)
-    text(s, x, 1.8, 2.7, 0.9, t, size=18, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    if i < 3:
-        a = s.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + 2.75), Inches(2.05), Inches(0.35), Inches(0.4))
-        a.fill.solid(); a.fill.fore_color.rgb = GREY; a.line.fill.background()
-text(s, 0.6, 2.9, 12, 0.5, "All these steps are re-learned on the training part of every fold, never on the validation part.", size=16, color=GREY)
-card(s, 0.6, 3.6, 5.9, 2.7, "Feature selection", "L1 regularisation keeps about 250 of the 394 columns and loses only 0.0004 PR-AUC. We kept all columns because the gain in speed was small.")
-card(s, 6.8, 3.6, 5.9, 2.7, "Leakage test: we made 3 mistakes on purpose", "Each wrong version scored slightly better than it should. The biggest effect: splitting people of the same crash (+0.0017).")
-takeaway(s, "small differences, but a score with leakage cannot be trusted to choose a model.")
-notes(s, "Xinyu: The 41 circumstances become 394 columns after filling missing values and one-hot encoding. Everything is inside a scikit-learn Pipeline, so it is fitted on the training fold only. We also tried feature selection: L1 keeps 250 columns for almost no loss. Finally we ran three classic mistakes on purpose: fitting preprocessing on all data, selecting features with validation labels, and a normal KFold. The wrong versions look slightly better, which is exactly why they are dangerous.")
-
-# 6 Baselines
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "First benchmark: a simple model already doubles an expert rule", "Sharan")
-bar_chart(s, 0.6, 1.6, 7.6, 4.6, ["Always “not severe”", "Expert rule", "Logistic regression"], [0.180, 0.251, 0.589], "PR-AUC on training years (higher is better)")
-card(s, 8.6, 1.7, 4.1, 2.1, "Expert rule", "Severe if pedestrian, motorcyclist or road at 80 km/h or more. No machine learning.")
-card(s, 8.6, 4.0, 4.1, 2.2, "Logistic regression", "Our baseline: finds 87% of severe cases at the chosen threshold.")
+# 4 Baseline
+s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 3 / 7")
+header(s, "Baseline: a simple logistic regression already doubles an expert rule", "Sharan")
+bar_chart(s, 0.6, 1.6, 7.6, 4.6, ["Always “not severe”", "Expert rule", "Logistic regression"], [0.180, 0.251, 0.589], "PR-AUC, training years, 5 grouped folds")
+card(s, 8.6, 1.7, 4.1, 2.1, "Expert rule", "Severe if pedestrian, motorcyclist or 80 km/h road. No machine learning.")
+card(s, 8.6, 4.0, 4.1, 2.2, "Validation", "5 folds grouped by accident: people from one crash never split between train and test.")
 takeaway(s, "every advanced model must beat 0.589 to be worth it.")
-notes(s, "Sharan: Before any advanced model, we built baselines. Always saying not severe scores 0.18. An expert rule, the kind of rule a road-safety expert could write, scores 0.25. A logistic regression scores 0.589, more than double. That is the bar every other model has to beat.")
+notes(s, "Sharan (35 s): Before any advanced model we built baselines. Always predicting not severe gives 0.18, the no-skill level. A road-safety expert rule gives 0.25. A logistic regression gives 0.589, more than double. All scores use five folds grouped by accident, because people in the same crash share the same circumstances.")
 
-# 7 Grid search and overfitting
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "Grid search: a tree with no limits memorises instead of learning", "Sharan")
-pic(s, FIG / "m3_tree_bias_variance.png", 0.6, 1.6, w=8.3)
-text(s, 9.2, 1.8, 3.5, 4.4, [[("Left: ", {"bold": True, "color": NAVY}), ("one person per leaf. Deeper trees score 1.0 on training data but only 0.30 on new data.", {})],
-                            [("Right: ", {"bold": True, "color": NAVY}), ("at least 100 people per leaf. Both lines stay close: the tree generalises.", {})],
-                            [("We tuned 5 models ", {"bold": True, "color": NAVY}), ("with GridSearchCV, PR-AUC and grouped folds.", {})]], size=17)
-takeaway(s, "we choose models by their score on unseen folds, never on training data.")
-notes(s, "Sharan: For LAB 6 we tuned logistic regression, a decision tree, a random forest, kNN and an SVM with grid search. The tree shows the bias-variance trade-off: with no limits it scores 1.0 on training folds but 0.30 on new folds, that is overfitting. Forcing at least 100 people per leaf keeps both scores close.")
+# 5 AutoML
+s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 4 / 7")
+header(s, "AutoML pipeline: feature selection, 5 models, grid search on equal data", "Sharan")
+flow(s, 1.65, ["Preprocess (394 cols)", "Feature selection", "5 standard models", "Grid search, PR-AUC"])
+table(s, 0.6, 2.85, 7.4, [("Model (tuned)", "Same 20k people", "All training years"),
+                         ("Random forest", "0.584", "0.621"), ("SVM (RBF)", "0.582", "–"), ("Logistic regression", "0.576", "0.589"),
+                         ("k-NN", "0.540", "–"), ("Decision tree", "0.520", "0.584")], [3.0, 2.2, 2.2], size=16, hl_col=2)
+text(s, 8.3, 2.9, 4.4, 3.4, [[("Feature selection: ", {"bold": True, "color": NAVY}), ("L1 keeps 250 of 394 columns for −0.0004 PR-AUC.", {})],
+                            [("Overfitting seen: ", {"bold": True, "color": NAVY}), ("a tree with no limit scores 1.00 on training folds, 0.30 on new ones.", {})],
+                            [("Fair comparison: ", {"bold": True, "color": NAVY}), ("every model tuned on the same people (v0.2).", {})]], size=16)
+takeaway(s, "with equal data, the random forest is the best standard model (0.621).")
+notes(s, "Sharan (40 s): Our AutoML pipeline preprocesses, selects features, and tunes five standard models with GridSearchCV on PR-AUC. L1 feature selection keeps 250 columns for almost no loss. A decision tree with no limit overfits: 1.0 on training, 0.30 on new data. Our first search compared models on unequal samples, which we caught and corrected: on the same data the random forest wins, 0.621.")
 
-# 8 Mistake caught
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "A mistake we caught: the first comparison was not fair", "Sharan")
-card(s, 0.6, 1.7, 5.9, 2.3, "Before (v0.1)", "Each model tuned on a different amount of data: 100k, 30k, 20k or 10k people. Logistic regression looked best.")
-card(s, 6.8, 1.7, 5.9, 2.3, "After (v0.2)", "Same people for every model, wider grids, retrained on all training years. Random forest is better.")
-for i, (n, l) in enumerate([("0.589", "logistic regression"), ("0.621", "random forest (v0.2)")]):
-    box(s, 0.6 + i * 6.2, 4.35, 5.9, 1.6, fill=NAVY if i == 0 else ORANGE)
-    text(s, 0.9 + i * 6.2, 4.4, 2.4, 1.5, n, size=36, bold=True, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 3.2 + i * 6.2, 4.4, 3.2, 1.5, l, size=18, color=WHITE, anchor=MSO_ANCHOR.MIDDLE)
-takeaway(s, "compare models only on the same data; we logged this in our AI audit (A12).")
-notes(s, "Sharan: Our first grid search was too slow, so the quick fix gave each model a different sample size. That made logistic regression look best. When we retrained on all the data, the forest overtook it. So we redid the search fairly: same people for every model. On all training years the forest reaches 0.621 against 0.589. Flexible models need more data; linear ones do not.")
+# 6 Advanced models
+s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 5 / 7")
+header(s, "Advanced models: ensembles and CatBoost, our algorithm outside the course", "Song")
+bar_chart(s, 0.6, 1.6, 7.6, 4.7, ["Logistic regression", "Random forest", "Voting / stacking", "Gradient boosting", "CatBoost"], [0.589, 0.614, 0.625, 0.630, 0.647], "PR-AUC, training years (unseen folds)")
+card(s, 8.6, 1.7, 4.1, 2.2, "Ensembles", "Bagging, boosting, soft voting, and nested stacking that never sees validation labels.")
+card(s, 8.6, 4.1, 4.1, 2.2, "CatBoost (NeurIPS 2018)", "Encodes categories using only earlier rows: no target leakage. Rebuilt independently: 0.6469 vs 0.6471.")
+takeaway(s, "CatBoost is our final model.")
+notes(s, "Song (40 s): We combined models with bagging, gradient boosting, soft voting and stacking; stacking is nested so the meta-model never sees validation labels. Our algorithm outside the course is CatBoost, from Prokhorenkova and colleagues, NeurIPS 2018. Most of our inputs are categories, and CatBoost encodes them using only earlier rows, so a row never uses its own label. Fotsing rebuilt it independently and got the same score.")
 
-# 9 Ensembles and CatBoost
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "Ensembles and CatBoost: combining models gives the best scores", "Song")
-bar_chart(s, 0.6, 1.6, 7.6, 4.7, ["Logistic regression", "Random forest", "Voting / stacking", "Gradient boosting", "CatBoost"], [0.589, 0.614, 0.625, 0.630, 0.647], "PR-AUC on training years (unseen folds)")
-card(s, 8.6, 1.7, 4.1, 2.2, "Ensembles", "Bagging, voting and stacking combine several models. Stacking learns how to mix them.")
-card(s, 8.6, 4.1, 4.1, 2.2, "Why CatBoost", "Most of our inputs are categories. CatBoost encodes them without using a row’s own answer.")
-takeaway(s, "CatBoost is our best model; two of us built it separately and got the same score.")
-notes(s, "Song: We built bagging, gradient boosting, soft voting and stacking. Stacking is nested so the final model never sees validation labels. CatBoost is our algorithm from outside the course, from Prokhorenkova et al., NeurIPS 2018. It handles categories with ordered target statistics, so a row's own label is never used to encode it. Fotsing built a second version independently: 0.6471 against my 0.6469, so the result is solid. One limit: our runs use Plain boosting, not ordered boosting.")
+# 7 Evaluation
+s = prs.slides.add_slide(BLANK); bg(s, NAVY); section_tag(s, GROUP + " · 6 / 7")
+header(s, "Evaluation: CatBoost wins on years it never saw, with honest limits", "Song", dark=True)
+box(s, 0.6, 1.65, 4.0, 2.6, fill=RGBColor(0x1E, 0x2D, 0x4F))
+text(s, 0.9, 1.75, 3.5, 1.0, "0.630", size=54, bold=True, color=ORANGE)
+text(s, 0.9, 2.75, 3.5, 1.5, ["test PR-AUC (95% CI 0.626–0.635)", "+0.055 vs baseline (CI 0.052–0.058)", "finds 88% of KSI people"], size=16, color=LIGHTTXT)
+g = bar_chart(s, 4.9, 1.55, 7.8, 2.9, ["Logistic baseline", "Random forest", "Gradient boosting", "CatBoost"], [0.575, 0.604, 0.617, 0.630], "Test PR-AUC 2024–2025, scored once")
+g.chart.chart_title.text_frame.paragraphs[0].runs[0].font.color.rgb = WHITE
+g.chart.category_axis.tick_labels.font.color.rgb = LIGHTTXT
+g.chart.plots[0].data_labels.font.color.rgb = WHITE
+text(s, 0.6, 4.55, 12.1, 1.9, [[("Validation: ", {"bold": True, "color": ORANGE}), ("year split, grouped folds, test frozen and used once, bootstrap over whole accidents.", {"color": WHITE})],
+                               [("Limits: ", {"bold": True, "color": ORANGE}), ("41% precision (ranks situations, cannot judge a person); no speed or alcohol in the data; weak for trucks and buses; slight drift 2024→2025.", {"color": WHITE})]], size=17)
+takeaway(s, "the gain is real and the main limit comes from the data, not the model.", dark=True)
+notes(s, "Song (45 s): We froze models and thresholds before touching the test years, then scored them once. CatBoost reaches 0.630, the baseline 0.575; the 95% interval of the gain is above zero, so the improvement is real. Test is close to training, 0.647, so no overfitting. Limits: precision is 41%, so it ranks situations but cannot judge one person; the data has no speed or alcohol; it is weaker for trucks and buses; and scores drop slightly in 2025.")
 
-# 10 Final test
+# 8 AI governance
+s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 7 / 7")
+header(s, "AI governance: every AI suggestion was checked by a person", "Fotsing")
+for i, (n, l) in enumerate([("6", "prompts logged, short to constrained"), ("14", "AI mistakes caught and fixed"), ("20", "pull requests reviewed before merge")]):
+    box(s, 0.6 + i * 4.1, 1.7, 3.8, 1.5)
+    text(s, 0.85 + i * 4.1, 1.75, 3.4, 0.8, n, size=36, bold=True, color=ORANGE)
+    text(s, 0.85 + i * 4.1, 2.55, 3.4, 0.6, l, size=16, color=GREY)
+text(s, 0.6, 3.5, 12.1, 2.8, [[("Prompt engineering: ", {"bold": True, "color": NAVY}), ("vague prompts rewritten with schema, leakage rules and checks (PROMPT_LOG).", {})],
+                             [("Error auditing: ", {"bold": True, "color": NAVY}), ("e.g. “0 always means missing” (A1), unfair model comparison (A12), “ordered boosting” claim (A11).", {})],
+                             [("Statistical assumptions: ", {"bold": True, "color": NAVY}), ("people in one crash are not independent, so grouped folds and accident bootstrap; calibration checked.", {})],
+                             [("Traceability and validation: ", {"bold": True, "color": NAVY}), ("Git history, tests, reviewed PRs, disclosure of every tool used.", {})]], size=17)
+takeaway(s, "AI sped us up; people checked, fixed and own every result.")
+notes(s, "Fotsing (35 s): AI tools helped us, but we controlled them. We logged six prompts showing how a vague prompt became a constrained one, and fourteen real AI mistakes with cause, fix and proof, like treating 0 as missing in every column, an unfair model comparison, or a wrong claim about ordered boosting. Statistical assumptions were checked: people in one crash are dependent, so we grouped folds and bootstrapped by accident. Every change went through a reviewed pull request, and every tool is disclosed.")
+
+# 9 Live demo
+s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, "LIVE DEMONSTRATION")
+header(s, "Live demo: what the model says about real 2024–2025 accident victims", "Fotsing")
+table(s, 0.6, 1.65, 12.1, [("Person (test years)", "Risk score", "Flagged?", "Real outcome", "Top factor raising the risk"),
+                          ("Motorcyclist, 31, 80 km/h road, outside town", "0.654", "yes", "KSI", "motorcycle"),
+                          ("Pedestrian, 22, 50 km/h road, in town", "0.419", "just below", "not KSI", "pedestrian"),
+                          ("Cyclist, 32, 30 km/h road, in town", "0.344", "no", "KSI (missed)", "bicycle"),
+                          ("Car driver, 50 km/h road, in town", "0.003", "no", "not KSI", "(all factors small)")],
+      [4.6, 1.5, 1.6, 1.8, 2.6], size=16, hl_col=1)
+text(s, 0.6, 4.0, 12.1, 2.3, [[("How to run: ", {"bold": True, "color": NAVY}), ("notebooks/06_demo.ipynb, final CatBoost with frozen settings, threshold 0.424.", {})],
+                             [("Use case 1: ", {"bold": True, "color": NAVY}), ("a road authority checks which profile on which road is most at risk.", {})],
+                             [("Use case 2: ", {"bold": True, "color": NAVY}), ("the risk map ranks situations, e.g. car hitting a tree on an 80 km/h road: 65% KSI.", {})],
+                             [("Honest example: ", {"bold": True, "color": NAVY}), ("the cyclist in a 30 km/h street is missed: low-speed urban crashes are the model’s weak spot.", {})]], size=17)
+takeaway(s, "each score comes with the factors that explain it.")
+notes(s, "Fotsing (live, about 1 min): I open notebooks/06_demo.ipynb. It uses the final CatBoost with its frozen settings and threshold 0.424. People are picked at random, one per road-user type, without looking at the outcome. The motorcyclist on an 80 km/h road gets 0.654, flagged, and was really KSI. The car driver in town gets 0.003. The cyclist in a 30 km/h street is a missed case, which shows the model's weak spot. If the live run fails, this table shows the same output.")
+
+# 10-13 Individual walkthroughs
+people = [
+    ("Sharan Raj JANAKIRAMAN", "M1 data + M3 baselines and AutoML",
+     ["src/data/: load, clean, join, make_dataset", "src/evaluation/metrics.py", "src/models/: baseline, automl, automl_v2, error_analysis", "notebooks 01, 03, 03b"],
+     ["Missing codes per column, one location per accident", "PR-AUC + F2 threshold chosen on training folds", "Grid search corrected to equal samples (v0.2)"],
+     "Show A1: 0 = “no obstacle”, not missing; then v0.1 vs v0.2: forest 0.621 vs logistic 0.589.",
+     "Sharan (3 min): I built the data pipeline in src/data: loading 28 files, cleaning year-specific codes, and joining into one row per person. Then the shared metrics, the baselines and both AutoML versions. Test scenario: I show that 0 in obs means no obstacle, and how equal samples changed the model ranking."),
+    ("Xinyu ZHU", "M2 split, features, preprocessing",
+     ["src/features/split.py, build_features.py", "src/features/preprocess.py, select.py", "notebooks 02, 02b", "tests/test_feature_selection.py"],
+     ["Split by year + 5 folds grouped by accident", "Preprocessing and selection inside the Pipeline", "Leakage demo: 3 mistakes made on purpose"],
+     "Show leakage case C: a row-level KFold puts 81% of validation people next to someone from the same crash (+0.0017).",
+     "Xinyu (3 min): I built the split and the grouped folds, the features, the preprocessing pipeline and feature selection. Test scenario: I show the fold check that no accident is on both sides, and the leakage demo where a normal KFold looks better only because people from the same crash are split."),
+    ("SONG Haoyu", "M4a ensembles, CatBoost, final test",
+     ["src/models/ensembles.py, catboost_model.py", "src/evaluation/bootstrap.py, final_evaluation.py", "notebooks 04, 05, 05b", "tests/test_m4.py"],
+     ["Nested stacking without validation labels", "Bootstrap over whole accidents", "Frozen plan: test scored once"],
+     "Show that a changed plan is refused by the frozen-test guard, and the CatBoost gain interval +0.052 to +0.058.",
+     "Song (3 min): I built the ensembles, the accident bootstrap, CatBoost and the frozen final evaluation. Test scenario: I show that the final evaluation refuses to run with a changed plan, so the test cannot be reused, and the paired bootstrap interval for CatBoost against the baseline."),
+    ("FOTSING TANKOU DAN KATEL", "M4b CatBoost check, interpretation, demo",
+     ["src/models/catboost_check.py, run_catboost_check.py", "src/evaluation/demo.py", "notebooks 05c, 06", "tests/test_catboost_check.py"],
+     ["Independent CatBoost: 17 settings, 0.6471", "Importance measured on unseen accidents", "Risk map with 95% intervals"],
+     "Run the demo for one person and read the top-3 SHAP factors; show the risk table row: car + tree at 80 km/h, 65%.",
+     "Fotsing (3 min): I built an independent CatBoost that confirmed Song's score, the interpretation with permutation importance and SHAP on unseen accidents, the risk map and the demo. Test scenario: I run the demo for one person and explain the factors, then show the riskiest situations."),
+]
+for name, role, files, choices, scenario, note in people:
+    s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, "INDIVIDUAL WALKTHROUGH · 3 MIN")
+    header(s, f"{name}: {role}", None)
+    card(s, 0.6, 1.65, 5.9, 3.0, "What I implemented", "\n".join(files))
+    card(s, 6.8, 1.65, 5.9, 3.0, "Key technical choices", "\n".join(choices))
+    box(s, 0.6, 4.9, 12.1, 1.35, fill=CARD)
+    text(s, 0.9, 4.95, 11.5, 1.25, [[("Test scenario I will show: ", {"bold": True, "color": ORANGE}), (scenario, {"color": NAVY})]], size=17, anchor=MSO_ANCHOR.MIDDLE)
+    notes(s, note)
+
+# 14 Q&A
 s = prs.slides.add_slide(BLANK); bg(s, NAVY)
-header(s, "Final test on 2024–2025: CatBoost wins on years it never saw", "Song", dark=True)
-box(s, 0.6, 1.7, 4.2, 4.5, fill=RGBColor(0x1E, 0x2D, 0x4F))
-text(s, 0.9, 1.9, 3.7, 1.2, "0.630", size=60, bold=True, color=ORANGE)
-text(s, 0.9, 3.05, 3.7, 3.0, ["test PR-AUC for CatBoost (95% interval 0.626 to 0.635)", "+0.055 over the baseline, clearly above zero", "Finds 88% of severe cases"], size=17, color=LIGHTTXT)
-g = bar_chart(s, 5.2, 1.6, 7.5, 4.7, ["Logistic baseline", "Random forest", "Gradient boosting", "CatBoost"], [0.575, 0.604, 0.617, 0.630], "Test PR-AUC, 2024–2025, scored once")
-ch = g.chart
-ch.chart_title.text_frame.paragraphs[0].runs[0].font.color.rgb = WHITE
-ch.category_axis.tick_labels.font.color.rgb = LIGHTTXT
-ch.plots[0].data_labels.font.color.rgb = WHITE
-takeaway(s, "the test score (0.630) is close to training (0.647): no overfitting.", dark=True)
-notes(s, "Song: Before looking at the test years we froze the models and thresholds in a plan file. Then each model was scored once on 2024 and 2025. CatBoost reaches 0.630 against 0.575 for the baseline. The gain is 0.055 and its 95% interval, 0.052 to 0.058, is well above zero, so it is real. It finds 88% of severe cases. Scores are slightly lower in 2025 than 2024, a small drift.")
-
-# 11 What drives risk
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "What makes a crash severe: unprotected users on fast roads", "Fotsing")
-card(s, 0.6, 1.7, 3.9, 3.0, "Who you are", "Motorcyclists, pedestrians and cyclists are most at risk. Bus, truck and van occupants are protected.", num=1)
-card(s, 4.7, 1.7, 3.9, 3.0, "Where it happens", "Higher speed limits and trees by the road raise the risk most.", num=2)
-card(s, 8.8, 1.7, 3.9, 3.0, "Read with care", "“Helmet” means two-wheeler. Night adds little once the road is known.", num=3)
-box(s, 0.6, 4.95, 12.1, 1.35, fill=CARD)
-text(s, 0.9, 5.05, 11.5, 1.15, [[("Where the model fails: ", {"bold": True, "color": NAVY}), ("trucks, vans and buses. Their severity depends on speed and impact force, which the police data does not record.", {})]], size=17, anchor=MSO_ANCHOR.MIDDLE)
-takeaway(s, "these are associations, not proven causes.")
-notes(s, "Fotsing: We measured which inputs matter with permutation importance and SHAP, on accidents the model never saw. Both agree: the type of road user, safety equipment, department and age come first. Safety equipment mostly tells who the person is, so it is not a cause. The model is weakest for trucks, vans and buses, because their severity depends on speed and crash energy, which are not in the data.")
-
-# 12 Risk map table
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "The risk map: on 80 km/h roads, two in three are badly hurt", "Fotsing")
-rows = [("Road user", "Speed limit", "Obstacle hit", "People", "Killed or seriously injured"),
-        ("Pedestrian", "90–110 km/h", "none", "565", "81%"),
-        ("Motorcycle", "80 km/h", "obstacle", "2,375", "78%"),
-        ("Pedestrian", "80 km/h", "none", "892", "76%"),
-        ("Motorcycle", "80 km/h", "none", "7,933", "68%"),
-        ("Bicycle", "80 km/h", "none", "2,519", "67%"),
-        ("Car", "80 km/h", "tree", "4,502", "65%")]
-tbl = s.shapes.add_table(len(rows), 5, Inches(0.6), Inches(1.7), Inches(12.1), Inches(4.3)).table
-widths = [2.6, 2.3, 2.3, 1.7, 3.2]
-for j, wd in enumerate(widths):
-    tbl.columns[j].width = Inches(wd)
-for i, r in enumerate(rows):
-    for j, v in enumerate(r):
-        c = tbl.cell(i, j)
-        c.fill.solid()
-        c.fill.fore_color.rgb = NAVY if i == 0 else (CARD if i % 2 else WHITE)
-        tf = c.text_frame
-        tf.text = v
-        p = tf.paragraphs[0]
-        p.alignment = PP_ALIGN.RIGHT if j >= 3 else PP_ALIGN.LEFT
-        f = p.runs[0].font
-        f.name = FONT; f.size = Pt(17 if i else 16); f.bold = (i == 0 or j == 4)
-        f.color.rgb = WHITE if i == 0 else (ORANGE if j == 4 else NAVY)
-        c.vertical_anchor = MSO_ANCHOR.MIDDLE
-text(s, 0.6, 6.05, 12.1, 0.4, "Training years 2019–2023, situations with at least 300 people. Average for everyone: 18%.", size=14, color=GREY)
-takeaway(s, "the average is 18%; these situations are almost four times worse.")
-notes(s, "Fotsing: Here are the deadliest situations, combining road user, speed limit and obstacle. On 80 km/h rural roads, about two out of three people involved are killed or seriously injured, almost four times the average. A car hitting a tree is severe in 65% of cases. The model's predicted rates match the real ones for 9 of the 10 riskiest situations.")
-
-# 13 Recommendations
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "Five places where road authorities should look first", "Fotsing")
-recs = [("Trees and obstacles on 80 km/h roads", "65% severe when a car hits a tree, 26% with no obstacle"),
-        ("Motorcyclists on rural roads", "68% severe at 80 km/h, 27% at 50 km/h"),
-        ("Separate pedestrians and cyclists from fast traffic", "76–81% severe for pedestrians on 80–110 km/h roads"),
-        ("Pedestrians in towns, because of volume", "about 9,900 severe cases on 50 km/h roads in five years"),
-        ("Rank situations, don’t blame places or people", "scores mix real risk with recording differences")]
-for i, (t, b) in enumerate(recs):
-    y = 1.65 + i * 0.95
-    c = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(0.6), Inches(y + 0.08), Inches(0.6), Inches(0.6))
-    c.fill.solid(); c.fill.fore_color.rgb = ORANGE; c.line.fill.background()
-    text(s, 0.6, y + 0.08, 0.6, 0.6, str(i + 1), size=20, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    text(s, 1.45, y, 11.2, 0.85, [[(t, {"bold": True, "color": NAVY, "size": 20})], [(b, {"size": 16})]], size=16)
-takeaway(s, "each one is a place to look first, to be checked locally before any road work.")
-notes(s, "Fotsing: From the risk map we give five recommendations. First, roadside trees and obstacles on 80 km/h roads. Second, motorcyclists on rural roads. Third, separate pedestrians and cyclists from fast traffic. Fourth, in towns, pedestrians matter because there are so many of them. Fifth, use the model to rank situations, not to blame a department or a person.")
-
-# 14 Limits
-s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "Honest limits: it ranks situations, it cannot judge one person", "Song")
-lims = [("41% precision", "Good for setting priorities, not for predicting one person’s outcome."),
-        ("Missing information", "No real speed, alcohol or impact force in the data."),
-        ("Scores are not %", "Class weights push scores up: read them against the threshold."),
-        ("Small drift", "Slightly lower in 2025 than 2024: retrain on new years.")]
-for i, (t, b) in enumerate(lims):
-    x = 0.6 + (i % 2) * 6.2
-    y = 1.7 + (i // 2) * 2.35
-    card(s, x, y, 5.9, 2.1, t, b)
-takeaway(s, "the main limit comes from the data, not from the model.")
-notes(s, "Song: Our model has limits. With 41% precision it is a tool to set priorities, not to judge an individual. The data does not record the speed actually driven, alcohol or impact force, so several different models all stop at the same level. Scores from weighted models are not real probabilities. And there is a small drift between 2024 and 2025, so the model should be retrained on new years.")
-
-# 15 Conclusion
-s = prs.slides.add_slide(BLANK); bg(s, NAVY)
-text(s, 0.8, 0.9, 11, 0.5, "Conclusion", size=16, bold=True, color=ORANGE)
-text(s, 0.8, 1.4, 11.5, 1.0, "A careful method, a real gain, a clear use", size=40, bold=True, color=WHITE)
-pts = [("Method: ", "split by year, folds grouped by accident, test used only once"),
-       ("Result: ", "CatBoost 0.630 on unseen years, +0.055 over the baseline"),
-       ("Use: ", "a ranked risk map for road authorities, with 5 recommendations"),
-       ("Code and report: ", "github.com/Sharankohli/road-accident-severity")]
-text(s, 0.8, 2.8, 11.5, 2.8, [[(a, {"bold": True, "color": ORANGE}), (b, {"color": WHITE})] for a, b in pts], size=22)
-text(s, 0.8, 6.2, 11, 0.6, "Thank you. Questions?", size=26, bold=True, color=WHITE)
-notes(s, "Sharan: To conclude: our method is careful, our gain is real and measured with confidence intervals, and the result is useful for road authorities. Thank you, we are happy to take your questions. Each of us can explain our own part of the code.")
-
+text(s, 0.8, 1.2, 11.5, 1.0, "Thank you. Questions?", size=44, bold=True, color=WHITE)
+text(s, 0.8, 2.6, 11.5, 2.8, [[("Method: ", {"bold": True, "color": ORANGE}), ("year split, folds grouped by accident, test used once", {"color": WHITE})],
+                             [("Result: ", {"bold": True, "color": ORANGE}), ("CatBoost 0.630 on unseen years, +0.055 over the baseline", {"color": WHITE})],
+                             [("Use: ", {"bold": True, "color": ORANGE}), ("a ranked risk map for road authorities", {"color": WHITE})],
+                             [("Code: ", {"bold": True, "color": ORANGE}), ("github.com/Sharankohli/road-accident-severity", {"color": WHITE})]], size=22)
+notes(s, "Everyone: answer questions about your own module. Key concepts to be ready for: PR-AUC vs accuracy, data leakage and grouped CV, precision-recall trade-off and the F2 threshold, bias-variance, bootstrap confidence intervals, and behaviour under covariate shift (the 2025 drift).")
 OUT.parent.mkdir(parents=True, exist_ok=True)
 prs.save(OUT)
 print("saved", OUT, len(prs.slides), "slides")

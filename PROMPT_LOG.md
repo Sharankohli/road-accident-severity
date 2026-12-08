@@ -41,3 +41,11 @@ Our most important AI prompts: one or more per member. Each shows a short first 
 - **Problem:** the demo needs the final fitted model, but the frozen test pass only saved probabilities.
 - **Better prompt:** no new computation for the recommendations; "associations, not causes"; refit the final model with the frozen settings on 2019–2023 only; no test metric.
 - **Result:** demo with the frozen settings and threshold; two mistakes caught (A13, A14).
+
+### P6: Feature selection and leakage demonstrations (M2)
+- **Member:** Xinyu ZHU · **Date:** 2026-11-27 · **Tool:** OpenAI Codex (VS Code)
+- **Goal:** compare mutual information and L1 feature selection and run three data leakage demonstrations.
+- **First prompt (excerpt):** "For this first phase, perform repository inspection and preparation only."
+- **Follow-up prompts (excerpts):** "Generate the five grouped CV folds once and reuse the exact same indices for every configuration." Later: "Proceed with Phase 4: implement and execute the three data leakage demonstrations required by M2_WEEK3_GUIDE.md."
+- **Constraints:** use only 2019–2023 and keep 2024–2025 held out. Reuse the same five accident-grouped folds for all seven feature-selection configurations and fit preprocessing and selection inside each training fold. Clearly label deliberate leakage in the preprocessing, feature-selection, and grouping demonstrations.
+- **Result:** all seven configurations and three demonstrations ran. Mean training-CV PR-AUC was 0.588896 with all features and 0.588511 with L1 `C=0.02`, which kept 250.4 of 394 features on average. This comparison is descriptive. A fresh-kernel run reproduced all 35 configuration fold scores and 30 leakage fold scores to six decimal places.

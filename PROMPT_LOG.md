@@ -43,7 +43,7 @@ Our most important AI prompts: one or more per member. Each shows a short first 
 - **Result:** demo with the frozen settings and threshold; two mistakes caught (A13, A14).
 
 ### P6: Feature selection and leakage demonstrations (M2)
-- **Member:** Xinyu ZHU · **Date:** 2026-11-27 · **Tool:** OpenAI Codex (VS Code)
+- **Member:** Xinyu ZHU · **Date:** 2026-11-27 · **Tool:** OpenAI Codex
 - **Goal:** compare mutual information and L1 feature selection and run three data leakage demonstrations.
 - **First prompt (excerpt):** "For this first phase, perform repository inspection and preparation only."
 - **Follow-up prompts (excerpts):** "Generate the five grouped CV folds once and reuse the exact same indices for every configuration." Later: "Proceed with Phase 4: implement and execute the three data leakage demonstrations required by M2_WEEK3_GUIDE.md."

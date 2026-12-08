@@ -69,11 +69,12 @@ def bg(slide, color):
     slide.background.fill.fore_color.rgb = color
 
 
-def header(slide, title, presenter, dark=False):
-    text(slide, 0.6, 0.45, 10.6, 1.1, title, size=32, bold=True, color=WHITE if dark else NAVY, anchor=MSO_ANCHOR.TOP)
+def header(slide, title, presenter, dark=False, pill_w=1.45):
+    text(slide, 0.6, 0.45, 12.1 - pill_w - 0.35, 1.1, title, size=32, bold=True, color=WHITE if dark else NAVY, anchor=MSO_ANCHOR.TOP)
     if presenter:
-        pill = box(slide, 11.35, 0.5, 1.45, 0.42, fill=ORANGE)
-        text(slide, 11.35, 0.5, 1.45, 0.42, presenter, size=14, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        px = 12.8 - pill_w
+        pill = box(slide, px, 0.5, pill_w, 0.42, fill=ORANGE)
+        text(slide, px, 0.5, pill_w, 0.42, presenter, size=14, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 
 def takeaway(slide, msg, y=6.55, dark=False):
@@ -191,7 +192,7 @@ notes(s, "Sharan (40 s): Road authorities have limited budgets. Our users are ON
 
 # 3 EDA & preprocessing
 s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 2 / 7")
-header(s, "EDA and preprocessing: imbalanced data, messy codes, strong risk patterns", "Xinyu")
+header(s, "EDA and preprocessing: imbalanced data, messy codes, strong risk patterns", "Sharan + Xinyu", pill_w=2.2)
 bar_chart(s, 0.6, 1.55, 6.3, 4.55, ["Night, no lights", "Age 75+", "Motorcyclist", "80 km/h road", "Hit a tree"],
           [0.29, 0.33, 0.36, 0.39, 0.56], "Share KSI by situation (average 18%)", fmt='0%', maxv=0.7)
 text(s, 7.2, 1.65, 5.5, 4.6, [[("Imbalance: ", {"bold": True, "color": NAVY}), ("18% KSI, stable every year, so no accuracy.", {})],
@@ -199,7 +200,7 @@ text(s, 7.2, 1.65, 5.5, 4.6, [[("Imbalance: ", {"bold": True, "color": NAVY}), (
                              [("Outliers: ", {"bold": True, "color": NAVY}), ("speed limits under 10 or over 130 km/h and ages over 100 set to missing.", {})],
                              [("Transformations: ", {"bold": True, "color": NAVY}), ("median imputation, scaling, one-hot encoding: 394 columns, all fitted inside each training fold.", {})]], size=17)
 takeaway(s, "preprocessing lives inside the pipeline, so no information leaks from validation data.")
-notes(s, "Xinyu (40 s): Only 18% of people are KSI, so accuracy would be misleading. Cleaning was hard: codes change between years and zero does not always mean missing. We set impossible speeds and ages to missing. The chart shows strong raw patterns: hitting a tree, 80 km/h roads and motorcyclists. All transformations, imputation, scaling and one-hot encoding, are inside a scikit-learn Pipeline fitted on each training fold.")
+notes(s, "Sharan (20 s, EDA, left chart): Only 18% of people are KSI, stable every year, so accuracy would be misleading. The chart shows strong raw patterns: hitting a tree 56%, 80 km/h roads 39%, motorcyclists 36%. Cleaning was hard: codes change between years and 0 does not always mean missing. Xinyu (20 s, preprocessing, right side): we set impossible speeds and ages to missing, then imputation, scaling and one-hot encoding give 394 columns. Everything is inside a scikit-learn Pipeline, fitted on each training fold only, so nothing leaks from validation data.")
 
 # 4 Baseline
 s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 3 / 7")

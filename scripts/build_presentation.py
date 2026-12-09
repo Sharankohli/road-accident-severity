@@ -178,7 +178,7 @@ text(s, 0.8, 1.1, 11, 0.5, "ESILV A4 · Machine Learning · DIA - 1 · 2026–20
 text(s, 0.8, 1.8, 11.5, 1.2, "Road-Accident Severity Prediction", size=48, bold=True, color=WHITE)
 text(s, 0.8, 3.1, 11, 1.2, "Which crash situations kill or seriously injure people in France, and where should road authorities act first?", size=24, color=LIGHTTXT)
 text(s, 0.8, 5.2, 11.5, 0.5, "Sharan Raj JANAKIRAMAN · Xinyu ZHU · SONG Haoyu · FOTSING TANKOU DAN KATEL", size=18, color=WHITE)
-text(s, 0.8, 5.8, 11.5, 0.5, "Part 1: group presentation (5 min) · Part 2: live demo · Part 3: individual walkthroughs (3 min each)", size=16, color=LIGHTTXT)
+text(s, 0.8, 5.8, 11.5, 0.5, "Part 1: group presentation (5 min) · Part 2: live demo · Part 3: individual questions", size=16, color=LIGHTTXT)
 notes(s, "Sharan (15 s): Hello, we are Sharan, Xinyu, Song and Fotsing. Our project predicts which road-accident situations kill or seriously injure people in France, to help road authorities decide where to act first. We follow your structure: group presentation, live demo, then each of us walks through our own part.")
 
 # 2 Business case
@@ -251,6 +251,48 @@ text(s, 0.6, 4.55, 12.1, 1.9, [[("Validation: ", {"bold": True, "color": ORANGE}
 takeaway(s, "the gain is real and the main limit comes from the data, not the model.", dark=True)
 notes(s, "Song (45 s): We froze models and thresholds before touching the test years, then scored them once. CatBoost reaches 0.630, the baseline 0.575; the 95% interval of the gain is above zero, so the improvement is real. Test is close to training, 0.647, so no overfitting. Limits: precision is 41%, so it ranks situations but cannot judge one person; the data has no speed or alcohol; it is weaker for trucks and buses; and scores drop slightly in 2025.")
 
+# 7b Risk map
+s = prs.slides.add_slide(BLANK); bg(s, WHITE)
+header(s, "The risk map: on 80 km/h roads, two in three are badly hurt", "Fotsing")
+rows = [("Road user", "Speed limit", "Obstacle hit", "People", "Killed or seriously injured"),
+        ("Pedestrian", "90–110 km/h", "none", "565", "81%"),
+        ("Motorcycle", "80 km/h", "obstacle", "2,375", "78%"),
+        ("Pedestrian", "80 km/h", "none", "892", "76%"),
+        ("Motorcycle", "80 km/h", "none", "7,933", "68%"),
+        ("Bicycle", "80 km/h", "none", "2,519", "67%"),
+        ("Car", "80 km/h", "tree", "4,502", "65%")]
+tbl = s.shapes.add_table(len(rows), 5, Inches(0.6), Inches(1.7), Inches(12.1), Inches(4.3)).table
+for j2, wd in enumerate([2.6, 2.3, 2.3, 1.7, 3.2]):
+    tbl.columns[j2].width = Inches(wd)
+for i2, r in enumerate(rows):
+    for j2, v in enumerate(r):
+        c = tbl.cell(i2, j2); c.fill.solid()
+        c.fill.fore_color.rgb = NAVY if i2 == 0 else (CARD if i2 % 2 else WHITE)
+        tf = c.text_frame; tf.text = v
+        p_ = tf.paragraphs[0]; p_.alignment = PP_ALIGN.RIGHT if j2 >= 3 else PP_ALIGN.LEFT
+        f = p_.runs[0].font; f.name = FONT; f.size = Pt(17 if i2 else 16); f.bold = (i2 == 0 or j2 == 4)
+        f.color.rgb = WHITE if i2 == 0 else (ORANGE if j2 == 4 else NAVY)
+        c.vertical_anchor = MSO_ANCHOR.MIDDLE
+text(s, 0.6, 6.15, 12.1, 0.4, "Training years 2019–2023, situations with at least 300 people. Average for everyone: 18%.", size=14, color=GREY)
+notes(s, "Fotsing (35 s): This is the main output for road authorities: the deadliest situations, combining road user, speed limit and obstacle. On 80 km/h rural roads about two in three people involved are killed or seriously injured, almost four times the 18% average. A car hitting a tree is severe in 65% of cases. The model's predicted rates match these observed rates for 9 of the 10 riskiest situations.")
+
+# 7c Recommendations
+s = prs.slides.add_slide(BLANK); bg(s, WHITE)
+header(s, "Five places where road authorities should look first", "Fotsing")
+recs = [("Trees and obstacles on 80 km/h roads", "65% severe when a car hits a tree, 26% with no obstacle"),
+        ("Motorcyclists on rural roads", "68% severe at 80 km/h, 27% at 50 km/h"),
+        ("Separate pedestrians and cyclists from fast traffic", "76–81% severe for pedestrians on 80–110 km/h roads"),
+        ("Pedestrians in towns, because of volume", "about 9,900 severe cases on 50 km/h roads in five years"),
+        ("Rank situations, don’t blame places or people", "scores mix real risk with recording differences")]
+for i2, (t, b) in enumerate(recs):
+    y = 1.75 + i2 * 0.95
+    c = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(0.6), Inches(y + 0.08), Inches(0.6), Inches(0.6))
+    c.fill.solid(); c.fill.fore_color.rgb = ORANGE; c.line.fill.background()
+    text(s, 0.6, y + 0.08, 0.6, 0.6, str(i2 + 1), size=20, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    text(s, 1.45, y, 11.2, 0.85, [[(t, {"bold": True, "color": NAVY, "size": 20})], [(b, {"size": 16})]], size=16)
+text(s, 0.6, 6.6, 12.1, 0.4, "Associations, not proven causes: each one is a place to look first, to check locally before any road work.", size=14, color=GREY)
+notes(s, "Fotsing (35 s): From the risk map we give five recommendations. First, roadside trees and obstacles on 80 km/h roads. Second, motorcyclists on rural roads. Third, separate pedestrians and cyclists from fast traffic. Fourth, in towns, pedestrians matter because there are so many of them. Fifth, use the model to rank situations, not to blame a department or a person. These are associations, so each needs a local check before road work.")
+
 # 8 AI governance
 s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 7 / 7")
 header(s, "AI governance: every AI suggestion was checked by a person", "Fotsing")
@@ -280,38 +322,6 @@ text(s, 0.6, 4.0, 12.1, 2.3, [[("How to run: ", {"bold": True, "color": NAVY}), 
                              [("Honest example: ", {"bold": True, "color": NAVY}), ("the cyclist in a 30 km/h street is missed: low-speed urban crashes are the model’s weak spot.", {})]], size=17)
 takeaway(s, "each score comes with the factors that explain it.")
 notes(s, "Fotsing (live, about 1 min): I open notebooks/06_demo.ipynb. It uses the final CatBoost with its frozen settings and threshold 0.424. People are picked at random, one per road-user type, without looking at the outcome. The motorcyclist on an 80 km/h road gets 0.654, flagged, and was really KSI. The car driver in town gets 0.003. The cyclist in a 30 km/h street is a missed case, which shows the model's weak spot. If the live run fails, this table shows the same output.")
-
-# 10-13 Individual walkthroughs
-people = [
-    ("Sharan Raj JANAKIRAMAN", "M1 data + M3 baselines and AutoML",
-     ["src/data/: load, clean, join, make_dataset", "src/evaluation/metrics.py", "src/models/: baseline, automl, automl_v2, error_analysis", "notebooks 01, 03, 03b"],
-     ["Missing codes per column, one location per accident", "PR-AUC + F2 threshold chosen on training folds", "Grid search corrected to equal samples (v0.2)"],
-     "Show A1: 0 = “no obstacle”, not missing; then v0.1 vs v0.2: forest 0.621 vs logistic 0.589.",
-     "Sharan (3 min): I built the data pipeline in src/data: loading 28 files, cleaning year-specific codes, and joining into one row per person. Then the shared metrics, the baselines and both AutoML versions. Test scenario: I show that 0 in obs means no obstacle, and how equal samples changed the model ranking."),
-    ("Xinyu ZHU", "M2 split, features, preprocessing",
-     ["src/features/split.py, build_features.py", "src/features/preprocess.py, select.py", "notebooks 02, 02b", "tests/test_feature_selection.py"],
-     ["Split by year + 5 folds grouped by accident", "Preprocessing and selection inside the Pipeline", "Leakage demo: 3 mistakes made on purpose"],
-     "Show leakage case C: a row-level KFold puts 81% of validation people next to someone from the same crash (+0.0017).",
-     "Xinyu (3 min): I built the split and the grouped folds, the features, the preprocessing pipeline and feature selection. Test scenario: I show the fold check that no accident is on both sides, and the leakage demo where a normal KFold looks better only because people from the same crash are split."),
-    ("SONG Haoyu", "M4a ensembles, CatBoost, final test",
-     ["src/models/ensembles.py, catboost_model.py", "src/evaluation/bootstrap.py, final_evaluation.py", "notebooks 04, 05, 05b", "tests/test_m4.py"],
-     ["Nested stacking without validation labels", "Bootstrap over whole accidents", "Frozen plan: test scored once"],
-     "Show that a changed plan is refused by the frozen-test guard, and the CatBoost gain interval +0.052 to +0.058.",
-     "Song (3 min): I built the ensembles, the accident bootstrap, CatBoost and the frozen final evaluation. Test scenario: I show that the final evaluation refuses to run with a changed plan, so the test cannot be reused, and the paired bootstrap interval for CatBoost against the baseline."),
-    ("FOTSING TANKOU DAN KATEL", "M4b CatBoost check, interpretation, demo",
-     ["src/models/catboost_check.py, run_catboost_check.py", "src/evaluation/demo.py", "notebooks 05c, 06", "tests/test_catboost_check.py"],
-     ["Independent CatBoost: 17 settings, 0.6471", "Importance measured on unseen accidents", "Risk map with 95% intervals"],
-     "Run the demo for one person and read the top-3 SHAP factors; show the risk table row: car + tree at 80 km/h, 65%.",
-     "Fotsing (3 min): I built an independent CatBoost that confirmed Song's score, the interpretation with permutation importance and SHAP on unseen accidents, the risk map and the demo. Test scenario: I run the demo for one person and explain the factors, then show the riskiest situations."),
-]
-for name, role, files, choices, scenario, note in people:
-    s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, "INDIVIDUAL WALKTHROUGH · 3 MIN")
-    header(s, f"{name}: {role}", None)
-    card(s, 0.6, 1.65, 5.9, 3.0, "What I implemented", "\n".join(files))
-    card(s, 6.8, 1.65, 5.9, 3.0, "Key technical choices", "\n".join(choices))
-    box(s, 0.6, 4.9, 12.1, 1.35, fill=CARD)
-    text(s, 0.9, 4.95, 11.5, 1.25, [[("Test scenario I will show: ", {"bold": True, "color": ORANGE}), (scenario, {"color": NAVY})]], size=17, anchor=MSO_ANCHOR.MIDDLE)
-    notes(s, note)
 
 # 14 Q&A
 s = prs.slides.add_slide(BLANK); bg(s, NAVY)

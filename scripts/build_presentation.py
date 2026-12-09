@@ -78,6 +78,7 @@ def header(slide, title, presenter, dark=False, pill_w=1.45):
 
 
 def takeaway(slide, msg, y=6.55, dark=False):
+    return  # key-message lines removed on request
     text(slide, 0.6, y, 12.1, 0.6, [[("Key message: ", {"bold": True, "color": ORANGE}), (msg, {"color": WHITE if dark else NAVY})]], size=18)
 
 
@@ -138,6 +139,8 @@ def pic(slide, path, x, y, w=None, h=None):
 
 
 def section_tag(slide, label):
+    if label.startswith("GROUP"):
+        return  # group tag removed on request
     text(slide, 0.6, 0.2, 8, 0.3, label, size=12, bold=True, color=ORANGE)
 
 

@@ -253,7 +253,7 @@ notes(s, "Song (45 s): We froze models and thresholds before touching the test y
 
 # 7b Risk map
 s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "The risk map: on 80 km/h roads, two in three are badly hurt", "Fotsing")
+header(s, "The risk map: on 80 km/h roads, two in three are badly hurt", "Sharan")
 rows = [("Road user", "Speed limit", "Obstacle hit", "People", "Killed or seriously injured"),
         ("Pedestrian", "90–110 km/h", "none", "565", "81%"),
         ("Motorcycle", "80 km/h", "obstacle", "2,375", "78%"),
@@ -274,11 +274,11 @@ for i2, r in enumerate(rows):
         f.color.rgb = WHITE if i2 == 0 else (ORANGE if j2 == 4 else NAVY)
         c.vertical_anchor = MSO_ANCHOR.MIDDLE
 text(s, 0.6, 6.15, 12.1, 0.4, "Training years 2019–2023, situations with at least 300 people. Average for everyone: 18%.", size=14, color=GREY)
-notes(s, "Fotsing (35 s): This is the main output for road authorities: the deadliest situations, combining road user, speed limit and obstacle. On 80 km/h rural roads about two in three people involved are killed or seriously injured, almost four times the 18% average. A car hitting a tree is severe in 65% of cases. The model's predicted rates match these observed rates for 9 of the 10 riskiest situations.")
+notes(s, "Sharan (35 s): This is the main output for road authorities: the deadliest situations, combining road user, speed limit and obstacle. On 80 km/h rural roads about two in three people involved are killed or seriously injured, almost four times the 18% average. A car hitting a tree is severe in 65% of cases. The model's predicted rates match these observed rates for 9 of the 10 riskiest situations.")
 
 # 7c Recommendations
 s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "Five places where road authorities should look first", "Fotsing")
+header(s, "Five places where road authorities should look first", "Sharan")
 recs = [("Trees and obstacles on 80 km/h roads", "65% severe when a car hits a tree, 26% with no obstacle"),
         ("Motorcyclists on rural roads", "68% severe at 80 km/h, 27% at 50 km/h"),
         ("Separate pedestrians and cyclists from fast traffic", "76–81% severe for pedestrians on 80–110 km/h roads"),
@@ -291,21 +291,7 @@ for i2, (t, b) in enumerate(recs):
     text(s, 0.6, y + 0.08, 0.6, 0.6, str(i2 + 1), size=20, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     text(s, 1.45, y, 11.2, 0.85, [[(t, {"bold": True, "color": NAVY, "size": 20})], [(b, {"size": 16})]], size=16)
 text(s, 0.6, 6.6, 12.1, 0.4, "Associations, not proven causes: each one is a place to look first, to check locally before any road work.", size=14, color=GREY)
-notes(s, "Fotsing (35 s): From the risk map we give five recommendations. First, roadside trees and obstacles on 80 km/h roads. Second, motorcyclists on rural roads. Third, separate pedestrians and cyclists from fast traffic. Fourth, in towns, pedestrians matter because there are so many of them. Fifth, use the model to rank situations, not to blame a department or a person. These are associations, so each needs a local check before road work.")
-
-# 8 AI governance
-s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, GROUP + " · 7 / 7")
-header(s, "AI governance: every AI suggestion was checked by a person", "Fotsing")
-for i, (n, l) in enumerate([("6", "prompts logged, short to constrained"), ("14", "AI mistakes caught and fixed"), ("20", "pull requests reviewed before merge")]):
-    box(s, 0.6 + i * 4.1, 1.7, 3.8, 1.5)
-    text(s, 0.85 + i * 4.1, 1.75, 3.4, 0.8, n, size=36, bold=True, color=ORANGE)
-    text(s, 0.85 + i * 4.1, 2.55, 3.4, 0.6, l, size=16, color=GREY)
-text(s, 0.6, 3.5, 12.1, 2.8, [[("Prompt engineering: ", {"bold": True, "color": NAVY}), ("vague prompts rewritten with schema, leakage rules and checks (PROMPT_LOG).", {})],
-                             [("Error auditing: ", {"bold": True, "color": NAVY}), ("e.g. “0 always means missing” (A1), unfair model comparison (A12), “ordered boosting” claim (A11).", {})],
-                             [("Statistical assumptions: ", {"bold": True, "color": NAVY}), ("people in one crash are not independent, so grouped folds and accident bootstrap; calibration checked.", {})],
-                             [("Traceability and validation: ", {"bold": True, "color": NAVY}), ("Git history, tests, reviewed PRs, disclosure of every tool used.", {})]], size=17)
-takeaway(s, "AI sped us up; people checked, fixed and own every result.")
-notes(s, "Fotsing (35 s): AI tools helped us, but we controlled them. We logged six prompts showing how a vague prompt became a constrained one, and fourteen real AI mistakes with cause, fix and proof, like treating 0 as missing in every column, an unfair model comparison, or a wrong claim about ordered boosting. Statistical assumptions were checked: people in one crash are dependent, so we grouped folds and bootstrapped by accident. Every change went through a reviewed pull request, and every tool is disclosed.")
+notes(s, "Sharan (35 s): From the risk map we give five recommendations. First, roadside trees and obstacles on 80 km/h roads. Second, motorcyclists on rural roads. Third, separate pedestrians and cyclists from fast traffic. Fourth, in towns, pedestrians matter because there are so many of them. Fifth, use the model to rank situations, not to blame a department or a person. These are associations, so each needs a local check before road work.")
 
 # 9 Live demo
 s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, "LIVE DEMONSTRATION")

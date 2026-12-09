@@ -278,7 +278,7 @@ notes(s, "Sharan (35 s): This is the main output for road authorities: the deadl
 
 # 7c Recommendations
 s = prs.slides.add_slide(BLANK); bg(s, WHITE)
-header(s, "Five places where road authorities should look first", "Sharan")
+header(s, "Five places where road authorities should look first", "Fotsing")
 recs = [("Trees and obstacles on 80 km/h roads", "65% severe when a car hits a tree, 26% with no obstacle"),
         ("Motorcyclists on rural roads", "68% severe at 80 km/h, 27% at 50 km/h"),
         ("Separate pedestrians and cyclists from fast traffic", "76–81% severe for pedestrians on 80–110 km/h roads"),
@@ -291,7 +291,7 @@ for i2, (t, b) in enumerate(recs):
     text(s, 0.6, y + 0.08, 0.6, 0.6, str(i2 + 1), size=20, bold=True, color=WHITE, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     text(s, 1.45, y, 11.2, 0.85, [[(t, {"bold": True, "color": NAVY, "size": 20})], [(b, {"size": 16})]], size=16)
 text(s, 0.6, 6.6, 12.1, 0.4, "Associations, not proven causes: each one is a place to look first, to check locally before any road work.", size=14, color=GREY)
-notes(s, "Sharan (35 s): From the risk map we give five recommendations. First, roadside trees and obstacles on 80 km/h roads. Second, motorcyclists on rural roads. Third, separate pedestrians and cyclists from fast traffic. Fourth, in towns, pedestrians matter because there are so many of them. Fifth, use the model to rank situations, not to blame a department or a person. These are associations, so each needs a local check before road work.")
+notes(s, "Fotsing (35 s): From the risk map we give five recommendations. First, roadside trees and obstacles on 80 km/h roads. Second, motorcyclists on rural roads. Third, separate pedestrians and cyclists from fast traffic. Fourth, in towns, pedestrians matter because there are so many of them. Fifth, use the model to rank situations, not to blame a department or a person. These are associations, so each needs a local check before road work.")
 
 # 9 Live demo
 s = prs.slides.add_slide(BLANK); bg(s, WHITE); section_tag(s, "LIVE DEMONSTRATION")
